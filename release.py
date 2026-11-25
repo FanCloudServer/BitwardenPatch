@@ -70,7 +70,7 @@ if target == "android":
               (f"- **Automatic updates:** add `{SITE}/repo?fingerprint={FP}` to F-Droid, Droidify or Neo Store."
                if os.environ.get("SITE_URL") else "- Download the APK from this release; the F-Droid host is not configured yet."),
               "- **Or download the APK for your phone's CPU** below. Not sure? Take `arm64-v8a`.",
-              "- Installs next to the official app (`com.x8bit.bitwarden.patched`); it never replaces it.", ""]
+              "- Installs next to the official app (`com.fan.bitwarden.patched`); it never replaces it.", ""]
 elif target == "desktop":
     lines += ["## Install", "",
               "- Pick the file for your system below: Windows (installer or portable), Linux (AppImage, deb, rpm or tar.gz), macOS (dmg or zip).",

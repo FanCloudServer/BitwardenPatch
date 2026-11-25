@@ -2,7 +2,7 @@
 import glob, pathlib, re, tarfile, zipfile
 from server_common import ROOT, digest, required_environment, run
 
-APP_ID = "com.x8bit.bitwarden.patched"
+APP_ID = "com.fan.bitwarden.patched"
 ABI = "arm64-v8a"
 
 
@@ -62,11 +62,15 @@ def verify_source(source):
         ("keystores", "debug.keystore"),
     }
     found = False
+    application_id_found = False
     with tarfile.open(source, "r:gz") as archive:
         for member in archive:
             path = pathlib.PurePosixPath(member.name)
             if tuple(path.parts[-2:]) not in upstream_debug_keystores and forbidden.search(member.name):
                 raise SystemExit(f"Source archive contains a forbidden path: {member.name}")
+            if member.name.endswith("/app/build.gradle.kts"):
+                text = archive.extractfile(member).read().decode("utf-8")
+                application_id_found = f'applicationId = "{APP_ID}"' in text
             if member.name.endswith(premium):
                 text = archive.extractfile(member).read().decode("utf-8")
                 if "isPremium = true," not in text:
@@ -74,6 +78,8 @@ def verify_source(source):
                 found = True
     if not found:
         raise SystemExit("Corresponding source does not contain the patched production file")
+    if not application_id_found:
+        raise SystemExit("Corresponding source does not contain the patched application ID")
 
 
 def verify_artifacts(apk, source, tag):

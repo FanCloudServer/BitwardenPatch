@@ -7,7 +7,8 @@ NAME = "Bitwarden Patched"
 def android(src, sub):
     brand_about.android(src, sub)
     sub(src, 'translatable="false">Bitwarden</string>', r">Bitwarden<", f">{NAME}<")
-    sub(src, 'applicationId = "com.x8bit.bitwarden"', r'(applicationId = "com.x8bit.bitwarden)"', r'\1.patched"')  # installs next to the official app
+    sub(src, 'applicationId = "com.x8bit.bitwarden"', r'applicationId = "com\.x8bit\.bitwarden"',
+        'applicationId = "com.fan.bitwarden.patched"')  # installs next to the official app
     for f in glob.glob(f"{src}/app/src/*/res/drawable/ic_launcher_foreground.xml"):
         text = open(f).read()
         open(f, "w").write(text.replace("</vector>", vector_badge() + "</vector>"))

@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KEEP = 2
 LIMIT = 95 * 1024 * 1024
 BUDGET = 600 * 1024 * 1024
-APPID = "com.x8bit.bitwarden.patched"
+APPID = "com.fan.bitwarden.patched"
 PRIORITY = ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"]
 
 
