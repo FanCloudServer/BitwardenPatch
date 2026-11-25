@@ -27,8 +27,8 @@ class SiteTests(unittest.TestCase):
         parser = IDs()
         parser.feed((ROOT / 'docs/index.html').read_text())
         self.assertEqual(len(parser.ids), len(set(parser.ids)))
-        self.assertIn('dl', parser.ids)
-        self.assertIn('icon-dl', parser.ids)
+        self.assertIn('downloads', parser.ids)
+        self.assertIn('fingerprint', parser.ids)
 
     def test_release_downloads_and_binary_cleanup(self):
         with tempfile.TemporaryDirectory() as directory:
