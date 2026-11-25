@@ -48,7 +48,17 @@ class SiteTests(unittest.TestCase):
     def test_source_files_at_most_100_lines(self):
         extensions = {'.py', '.js', '.cjs', '.css', '.html', '.sh', '.yml', '.yaml'}
         import subprocess
-        paths = subprocess.check_output(['git', 'ls-files', '-co', '--exclude-standard'], cwd=ROOT).decode().splitlines()
+        result = subprocess.run(['git', 'ls-files', '-co', '--exclude-standard'],
+                                cwd=ROOT, capture_output=True, text=True)
+        if result.returncode == 0:
+            paths = result.stdout.splitlines()
+        else:
+            excluded = {'.git', '.tools', 'out', 'work', '__pycache__'}
+            paths = [
+                str(path.relative_to(ROOT))
+                for path in ROOT.rglob('*')
+                if path.is_file() and not excluded.intersection(path.relative_to(ROOT).parts)
+            ]
         for path in set(paths):
             file = ROOT / path
             if file.suffix in extensions and file.is_file():

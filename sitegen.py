@@ -47,6 +47,12 @@ def fill(site):
         for suffix in ("*.crx", "*.xpi"):
             for path in glob.glob(f"{site}/{directory}/{suffix}"):
                 os.remove(path)
+    sources = glob.glob(f"{HERE}/out/bitwarden-patched-android-*-source.tar.gz")
+    if sources:
+        source_dir = f"{site}/source"
+        shutil.rmtree(source_dir, ignore_errors=True)
+        os.makedirs(source_dir)
+        shutil.copy(max(sources, key=os.path.getmtime), source_dir)
     fdroid(site, REPO)
     versions(site)
 

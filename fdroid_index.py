@@ -60,8 +60,7 @@ keydname: CN=NanoWarden
     os.makedirs(f"{site}/metadata", exist_ok=True)
     shutil.copy(f"{HERE}/fdroid/{APPID}.yml", f"{site}/metadata/")
     shutil.copytree(f"{HERE}/fdroid/locale", f"{site}/metadata/{APPID}", dirs_exist_ok=True)
-    os.makedirs(f"{site}/repo/icons", exist_ok=True)
-    shutil.copy(f"{HERE}/fdroid/repo-icon.png", f"{site}/repo/icons/icon.png")
+    shutil.copy(f"{HERE}/fdroid/repo-icon.png", f"{site}/icon.png")
     try:
         sp.run(["fdroid", "update", "--create-metadata", "--delete-unknown"], cwd=site, check=True)
     finally:

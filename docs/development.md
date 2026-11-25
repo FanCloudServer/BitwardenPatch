@@ -21,7 +21,6 @@ python3 -m venv .venv
 .venv/bin/python -m http.server 8000 --directory work/local-site
 ```
 
-`scripts/local_site.py` does not publish. Running `sitegen.py` directly publishes Pages.
 The APT integration test uses GPG, dpkg-deb and apt-get with isolated temporary state;
 it verifies signatures and downloads a fixture package without installing it.
 
