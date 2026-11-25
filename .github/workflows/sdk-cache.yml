@@ -1,0 +1,25 @@
+name: Fetch official Android SDK dependency
+on:
+  workflow_dispatch:
+    inputs:
+      version: {description: Pinned Bitwarden SDK version, required: true, default: '4.0.0-9737-d9119f7a'}
+permissions: {contents: read, packages: read}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    env: {SDK_VERSION: '${{ inputs.version }}', PACKAGE_TOKEN: '${{ github.token }}'}
+    steps:
+      - name: Download from official Bitwarden Maven repository
+        run: |
+          set -euo pipefail
+          [[ "$SDK_VERSION" =~ ^[a-zA-Z0-9.-]+$ ]]
+          base="https://maven.pkg.github.com/bitwarden/sdk/com/bitwarden/sdk-android/$SDK_VERSION"
+          destination="sdk-maven/com/bitwarden/sdk-android/$SDK_VERSION"
+          mkdir -p "$destination"
+          for extension in pom module aar; do
+            name="sdk-android-$SDK_VERSION.$extension"
+            curl --fail --silent --show-error --retry 3 --user "x-access-token:$PACKAGE_TOKEN" "$base/$name" -o "$destination/$name"
+          done
+          sha256sum "$destination"/*
+      - uses: actions/upload-artifact@v4
+        with: {name: official-sdk-maven, path: sdk-maven/, if-no-files-found: error, retention-days: 1}
