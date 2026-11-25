@@ -74,3 +74,4 @@ jobs:
           python3 scripts/restore_signing.py
       - if: vars.SITE_URL != ''
         run: python3 sitegen.py
+        if: vars.SITE_URL != ''
