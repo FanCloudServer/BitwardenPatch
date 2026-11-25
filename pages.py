@@ -39,5 +39,7 @@ def publish(fill, message="Bitwarden Patched site"):
 
 def enable():
     """Point GitHub Pages at gh-pages (a no-op if already set up) and trigger a build."""
+    if os.environ.get("SITE_URL", "").rstrip("/") != f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}":
+        return  # an external host serves this branch instead of GitHub Pages
     sp.run(["gh", "api", "-X", "POST", f"repos/{REPO}/pages", "-f", "source[branch]=gh-pages", "-f", "source[path]=/"], capture_output=True)
     sp.run(["gh", "api", "-X", "POST", f"repos/{REPO}/pages/builds"], capture_output=True)

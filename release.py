@@ -4,7 +4,7 @@ import glob, hashlib, os, re, subprocess as sp, sys
 
 target, tag, ph = sys.argv[1:4]
 REPO = os.environ["GITHUB_REPOSITORY"]
-SITE = f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"
+SITE = os.environ.get("SITE_URL") or f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"
 UPSTREAM = {"android": "bitwarden/android", "browser": "bitwarden/clients", "desktop": "bitwarden/clients"}[target]
 FP = open(f"{os.path.dirname(os.path.abspath(__file__))}/fingerprint.txt").read().strip()
 

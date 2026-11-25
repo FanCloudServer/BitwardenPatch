@@ -1,5 +1,5 @@
 """Visible patch attribution in the upstream clients' About screens."""
-REPO = 'https://github.com/mkalmousli/BitwardenPatched'
+REPO = 'https://github.com/FanCloudServer/BitwardenPatch'
 NOTICE = 'Unofficial patch of Bitwarden. Client-side premium checks enabled. Not affiliated with Bitwarden Inc.'
 
 

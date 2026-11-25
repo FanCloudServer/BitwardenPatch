@@ -8,10 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PH = hashlib.sha1(b"".join(open(f"{HERE}/{f}", "rb").read() for f in ("nano.py", "build_targets.py", "build_utils.py", "brand.py", "brand_android.py", "brand_about.py", "brand_images.py", "ext.py", "release.py", "fingerprint.txt"))).hexdigest()[:7]
 UBU = "ubuntu-latest"
 MATRIX = {  # target: [(job id, runner, extra matrix keys)]
-    "android": [(abi, UBU, {"abi": abi}) for abi in ("arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal")],
-    "browser": [("browser", UBU, {})],
-    "desktop": [("linux-x64", UBU, {}), ("linux-arm64", "ubuntu-24.04-arm", {}), ("windows-x64", "windows-latest", {}),
-                ("windows-arm64", "windows-11-arm", {}), ("macos-arm64", "macos-latest", {}), ("macos-x64", "macos-15-intel", {})],
+    "android": [("arm64-v8a", UBU, {"abi": "arm64-v8a"})],
 }
 include, tags = [], {}
 for target, jobs in MATRIX.items():

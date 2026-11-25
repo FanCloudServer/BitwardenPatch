@@ -30,6 +30,10 @@ def versions(site):
 
 def fill(site):
     shutil.copytree(f"{HERE}/docs", site, dirs_exist_ok=True)  # the whole site lives at /
+    site_url = os.environ.get("SITE_URL") or f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"
+    fingerprint = open(f"{HERE}/fingerprint.txt").read().strip()
+    with open(f"{site}/repository.json", "w") as stream:
+        json.dump({"url": f"{site_url.rstrip('/')}/repo?fingerprint={fingerprint}", "fingerprint": fingerprint}, stream)
     if os.path.isdir(f"{HERE}/work/extra"):
         extra = f"{HERE}/work/extra"
         for path in glob.glob(f"{extra}/**/*", recursive=True):
