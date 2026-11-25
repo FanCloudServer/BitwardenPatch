@@ -20,18 +20,20 @@ def android(src):
 
 
 def compile_android(src):
-    # The SDK comes from GitHub Packages; any valid token can read it.
-    open(f"{src}/user.properties", "w").write(f"gitHubToken={os.environ['GITHUB_TOKEN']}\n")
+    # CI authenticates to the official SDK; an isolated local Maven cache needs no credential.
+    token = "local-sdk-cache" if os.environ.get("BITWARDEN_SDK_MAVEN") else os.environ['GITHUB_TOKEN']
+    open(f"{src}/user.properties", "w").write(f"gitHubToken={token}\n")
     # Speed: no lint (it only checks, never changes the APK), parallel project execution, a larger heap, the build cache.
     init = f"{src}/../speed.init.gradle"
     extra = ''
     if os.environ.get("BITWARDEN_SDK_MAVEN"):
-        extra = 'settingsEvaluated { s -> s.dependencyResolutionManagement.repositories.exclusiveContent { forRepository { maven { url = new File(System.getenv("BITWARDEN_SDK_MAVEN")).toURI() } }; filter { includeGroup "com.bitwarden" } } }\n'
+        extra = 'settingsEvaluated { s -> def repos = s.dependencyResolutionManagement.repositories; repos.exclusiveContent { forRepository { repos.maven { url = new File(System.getenv("BITWARDEN_SDK_MAVEN")).toURI() } }; filter { includeGroup "com.bitwarden" } } }\n'
     open(init, "w").write('allprojects { tasks.configureEach { if (name.startsWith("lint")) enabled = false } }\n' + extra)
     wrapper = "gradlew.bat" if sys.platform == "win32" else "./gradlew"
+    heap, workers = os.environ.get("NANO_HEAP", "4g"), os.environ.get("NANO_WORKERS", "2")
     run(src, wrapper, "app:assembleFdroidRelease", "--console=plain", "--info", "--stacktrace", "--build-cache", "--init-script", init,
-        "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC", "-Pkotlin.compiler.execution.strategy=in-process",
-        "-Pkotlin.incremental=false", "--max-workers=2")
+        f"-Dorg.gradle.jvmargs=-Xmx{heap} -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC", "-Pkotlin.compiler.execution.strategy=in-process",
+        "-Pkotlin.incremental=false", f"--max-workers={workers}")
     ks, pw = keystore()
     signer_name = "apksigner.bat" if sys.platform == "win32" else "apksigner"
     apksigner = sorted(glob.glob(f"{os.environ['ANDROID_HOME']}/build-tools/*/{signer_name}"))[-1]
