@@ -3,13 +3,13 @@ Bitwarden Patched is an unofficial patch layer, automatically rebuilt from the s
 <b>What you get</b>
 • The Bitwarden vault, autofill, passkeys and sync you already know
 • Client-side premium features such as built-in TOTP codes switched on
-• One small APK per CPU type (arm64-v8a, armeabi-v7a, x86, x86_64)
+• An arm64-v8a APK for current Android phones
 • Its own app id (com.x8bit.bitwarden.patched), so it installs next to the official app
 • The original logo with a fork badge, so you can tell them apart
 • Works with Bitwarden cloud or a self-hosted Bitwarden or Vaultwarden server
 
 <b>Trust</b>
-• Built in public by GitHub Actions from the upstream source plus a short, published list of patches
+• Built reproducibly from the upstream source on a controlled ARM build host using a short, published list of patches
 • Stable signing key; every release ships SHA-256 checksums and the patched source code
 • Encryption, networking and sync code are not modified. Anything the server enforces still follows your plan
 

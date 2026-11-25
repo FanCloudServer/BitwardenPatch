@@ -10,8 +10,8 @@ FanCloudServer 个人维护的 Android arm64-v8a 构建与 F-Droid 更新源。
 - 保留上游动态源码定位；匹配失败立即停止，不发布失败构建。
 - 独立应用 ID `com.x8bit.bitwarden.patched`，可以和官方版并存。
 - 构建前核对签名证书指纹；签名失败不会生成可发布版本。
-- 发布 APK、修改后的对应源码包和完整 SHA256SUMS 到本仓库 Releases。
-- 同版本重建更新 Release 附件，不删除 Release 或标签。
+- ARM 将 APK、修改后的对应源码包、签名索引和网站发布到 `https://app.12200728.xyz/bitwarden/`。
+- GitHub Actions 手动备用构建会发布 APK、对应源码和完整 SHA256SUMS 到本仓库 Releases；同版本重建更新 Release 附件，不删除 Release 或标签。
 
 ## GitHub 配置
 
@@ -28,7 +28,7 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 
 `build_targets.py` 修改客户端的最终 `isPremium` 判断；`brand_android.py` 设置名称、包名、图标角标和 ABI 版本号。
 不更改加密、登录、同步或服务端权限；不授予 Bitwarden 官方云服务订阅权益。
-每个 Release 附带修改后的对应源码包。浏览器和桌面构建代码作为上游历史保留，自动流水线不运行它们。
+每次发布都提供修改后的对应源码包。浏览器和桌面构建代码作为上游历史保留，自动流水线不运行它们。
 
 ## 手动运行
 
