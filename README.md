@@ -41,3 +41,11 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 `deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引和 APK，不上传 `.git` 或签名配置。
 服务器接收程序校验归档路径、仓库身份和 APK SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
 Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。
+
+## 本地 Windows 构建
+
+`scripts/local_build.py v2026.11.1-bwpm` 使用项目自己的 `.tools/jdk`、`.tools/android-sdk`、`.tools/gradle-cache`，通过本机现有 7890 代理下载依赖。
+本机环境为 JDK 21、Android Platform 37.0、Build Tools 36/37；签名从仓库外的受限目录读取。
+官方 SDK 需要 GitHub Packages 权限。可运行 **Fetch official Android SDK dependency** 工作流，将验证后的 artifact 解压到 `.tools/sdk-maven`；本地随后无需保存长期 GitHub Token。
+脚本支持复用已准备的 `work/android` 源码进行续编；升级源码版本时须准备匹配新标签的生成目录。
+版本名取自官方稳定标签，安装版本号随官方版本递增，避免继承源码中的占位版本号 `1`。

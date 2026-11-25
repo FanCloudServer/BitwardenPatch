@@ -1,5 +1,5 @@
 """Platform build commands; source checkout and artifact collection live in nano.py."""
-import glob, os, re, sys
+import glob, os, re, sys, tomllib
 import brand
 from build_utils import run, sub, HERE
 
@@ -20,6 +20,11 @@ def android(src):
 
 
 def compile_android(src):
+    if os.environ.get("BITWARDEN_SDK_AUTO_FETCH") == "1":
+        from sdk_cache import ensure
+        with open(f"{src}/gradle/libs.versions.toml", "rb") as stream:
+            version = tomllib.load(stream)["versions"]["bitwardenSdk"]
+        ensure(version, os.environ["BITWARDEN_SDK_MAVEN"], os.environ.get("GITHUB_TOKEN"))
     # CI authenticates to the official SDK; an isolated local Maven cache needs no credential.
     token = "local-sdk-cache" if os.environ.get("BITWARDEN_SDK_MAVEN") else os.environ['GITHUB_TOKEN']
     open(f"{src}/user.properties", "w").write(f"gitHubToken={token}\n")

@@ -9,26 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     env: {SDK_VERSION: '${{ inputs.version }}', PACKAGE_TOKEN: '${{ github.token }}'}
     steps:
-      - name: Download from official Bitwarden Maven repository
-        run: |
-          set -euo pipefail
-          [[ "$SDK_VERSION" =~ ^[a-zA-Z0-9.-]+$ ]]
-          base="https://maven.pkg.github.com/bitwarden/sdk/com/bitwarden/sdk-android/$SDK_VERSION"
-          destination="sdk-maven/com/bitwarden/sdk-android/$SDK_VERSION"
-          mkdir -p "$destination"
-          for extension in pom module aar; do
-            name="sdk-android-$SDK_VERSION.$extension"
-            curl --location --fail --silent --show-error --retry 3 --user "x-access-token:$PACKAGE_TOKEN" "$base/$name" -o "$destination/$name"
-          done
-          sha256sum "$destination"/*
-      - name: Verify downloaded package formats
-        run: |
-          python3 - <<'PY'
-          import glob, json, xml.etree.ElementTree as xml, zipfile
-          for path in glob.glob('sdk-maven/**/*.pom', recursive=True): xml.parse(path)
-          for path in glob.glob('sdk-maven/**/*.module', recursive=True): json.load(open(path))
-          for path in glob.glob('sdk-maven/**/*.aar', recursive=True):
-              with zipfile.ZipFile(path) as archive: assert archive.testzip() is None
-          PY
+      - uses: actions/checkout@v4
+      - name: Download and verify the official Bitwarden SDK
+        run: python3 sdk_cache.py "$SDK_VERSION" sdk-maven
       - uses: actions/upload-artifact@v4
         with: {name: official-sdk-maven, path: sdk-maven/, if-no-files-found: error, retention-days: 1}

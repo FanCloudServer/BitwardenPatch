@@ -5,7 +5,7 @@ import hashlib, json, os, subprocess as sp
 import nano
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PH = hashlib.sha1(b"".join(open(f"{HERE}/{f}", "rb").read() for f in ("nano.py", "android_version.py", "build_targets.py", "build_utils.py", "brand.py", "brand_android.py", "brand_about.py", "brand_images.py", "ext.py", "release.py", "fingerprint.txt"))).hexdigest()[:7]
+PH = hashlib.sha1(b"".join(open(f"{HERE}/{f}", "rb").read() for f in ("nano.py", "android_version.py", "sdk_cache.py", "build_targets.py", "build_utils.py", "brand.py", "brand_android.py", "brand_about.py", "brand_images.py", "ext.py", "release.py", "fingerprint.txt"))).hexdigest()[:7]
 UBU = "ubuntu-latest"
 MATRIX = {  # target: [(job id, runner, extra matrix keys)]
     "android": [("arm64-v8a", UBU, {"abi": "arm64-v8a"})],
