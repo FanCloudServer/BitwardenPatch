@@ -1,6 +1,7 @@
 """Platform build commands; source checkout and artifact collection live in nano.py."""
 import glob, os, re, sys, tomllib
 import brand
+from signing import verify
 from build_utils import run, sub, HERE
 
 def keystore():
@@ -8,6 +9,8 @@ def keystore():
     path, pw = os.environ.get("KEYSTORE"), os.environ.get("KS_PASS")
     if not path or not pw or not os.path.isfile(path):
         raise SystemExit("Configure KEYSTORE and KS_PASS before building")
+    with open(f"{HERE}/fingerprint.txt") as stream:
+        verify(path, stream.read())
     return path, pw
 
 
