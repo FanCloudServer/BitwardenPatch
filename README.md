@@ -33,3 +33,11 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 
 在 Actions 中选择 **Android build and publish → Run workflow**；只在确需重建同一版本时勾选 `force`。
 所有版本必须保留同一份签名密钥，手机才能覆盖更新。
+
+## ARM 网站部署
+
+正式站点：`https://app.12200728.xyz/bitwarden/`；F-Droid 仓库为同路径下的 `repo`。
+`DEPLOY_SSH_KEY` 是独立部署账号的密钥，只允许执行接收脚本，不允许交互式 shell 或端口转发。
+`deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引和 APK，不上传 `.git` 或签名配置。
+服务器接收程序校验归档路径、仓库身份和 APK SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
+Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。

@@ -20,4 +20,10 @@ jobs:
       - name: Restore and verify signing identity
         env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
         run: python3 scripts/restore_signing.py
+      - name: Fetch latest Android APK
+        run: gh release download --pattern '*arm64-v8a.apk' --dir out
       - run: python3 sitegen.py
+      - name: Deploy to ARM static website
+        if: vars.SITE_URL != ''
+        env: {DEPLOY_SSH_KEY: "${{ secrets.DEPLOY_SSH_KEY }}"}
+        run: bash scripts/deploy_site.sh
