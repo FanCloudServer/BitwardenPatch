@@ -3,9 +3,8 @@ Categories:
   - Sync
 License: GPL-3.0-only
 WebSite: https://app.12200728.xyz/bitwarden/
-SourceCode: https://github.com/FanCloudServer/BitwardenPatch
-IssueTracker: https://github.com/FanCloudServer/BitwardenPatch/issues
-Changelog: https://github.com/FanCloudServer/BitwardenPatch/releases
+SourceCode: https://app.12200728.xyz/bitwarden/
+Changelog: https://app.12200728.xyz/bitwarden/
 AuthorName: FanCloudServer
 AuthorWebSite: https://github.com/FanCloudServer
 Name: Bitwarden Patched
@@ -16,5 +15,5 @@ Description: |-
   built-in TOTP are switched on. Installs next to the official app. Not affiliated with
   Bitwarden Inc.
   This is a patch layer, not an independent password manager.
-  Source and patch list: https://github.com/FanCloudServer/BitwardenPatch
+  Source downloads and patch list: https://app.12200728.xyz/bitwarden/
   Upstream: https://github.com/bitwarden/android

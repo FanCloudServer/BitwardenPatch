@@ -8,7 +8,7 @@
 <section><h2>下载 APK</h2><div id="downloads">正在读取版本信息…</div><p><a id="source" hidden>下载对应的修改源码</a></p></section>
 <section><h2>通过 F-Droid 更新</h2><p>在手机的 F-Droid 客户端中打开「设置 → 软件源 → 添加软件源」，粘贴下面的完整地址。</p><p><a id="fdroid" href="#">正在生成仓库地址…</a></p><p><code id="address"></code></p><p><small>签名证书 SHA-256</small><br><code id="fingerprint"></code></p></section>
 <section><h2>版本记录</h2><ul id="history"></ul></section>
-<footer><p>仅修改客户端 Premium 判断、应用名称、包名与标识，不授予官方云服务订阅权益。</p><p><a href="https://github.com/FanCloudServer/BitwardenPatch">项目源码</a> · <a href="https://github.com/mkalmousli/BitwardenPatched">构建工具上游</a> · <a href="https://github.com/bitwarden/android">Bitwarden Android</a> · GPL-3.0</p></footer>
+<footer><p>仅修改客户端 Premium 判断、应用名称、包名与标识，不授予官方云服务订阅权益。</p><p>对应源码可从上方版本信息下载 · <a href="https://github.com/mkalmousli/BitwardenPatched">构建工具上游</a> · <a href="https://github.com/bitwarden/android">Bitwarden Android</a> · GPL-3.0</p></footer>
 <script type="module">
 try {
  const [config,versions]=await Promise.all([fetch('repository.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('data/versions.json').then(r=>{if(!r.ok)throw Error();return r.json()})]);
