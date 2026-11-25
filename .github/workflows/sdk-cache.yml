@@ -18,7 +18,7 @@ jobs:
           mkdir -p "$destination"
           for extension in pom module aar; do
             name="sdk-android-$SDK_VERSION.$extension"
-            curl --fail --silent --show-error --retry 3 --user "x-access-token:$PACKAGE_TOKEN" "$base/$name" -o "$destination/$name"
+            curl --location --fail --silent --show-error --retry 3 --user "x-access-token:$PACKAGE_TOKEN" "$base/$name" -o "$destination/$name"
           done
           sha256sum "$destination"/*
       - uses: actions/upload-artifact@v4

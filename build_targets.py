@@ -24,7 +24,10 @@ def compile_android(src):
     open(f"{src}/user.properties", "w").write(f"gitHubToken={os.environ['GITHUB_TOKEN']}\n")
     # Speed: no lint (it only checks, never changes the APK), parallel project execution, a larger heap, the build cache.
     init = f"{src}/../speed.init.gradle"
-    open(init, "w").write('allprojects { tasks.configureEach { if (name.startsWith("lint")) enabled = false } }\n')
+    extra = ''
+    if os.environ.get("BITWARDEN_SDK_MAVEN"):
+        extra = 'settingsEvaluated { s -> s.dependencyResolutionManagement.repositories.exclusiveContent { forRepository { maven { url = new File(System.getenv("BITWARDEN_SDK_MAVEN")).toURI() } }; filter { includeGroup "com.bitwarden" } } }\n'
+    open(init, "w").write('allprojects { tasks.configureEach { if (name.startsWith("lint")) enabled = false } }\n' + extra)
     wrapper = "gradlew.bat" if sys.platform == "win32" else "./gradlew"
     run(src, wrapper, "app:assembleFdroidRelease", "--console=plain", "--info", "--stacktrace", "--build-cache", "--init-script", init,
         "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC", "-Pkotlin.compiler.execution.strategy=in-process",

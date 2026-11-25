@@ -16,6 +16,8 @@ os.environ.update({
     "GCM_INTERACTIVE": "Never", "GIT_TERMINAL_PROMPT": "0",
 })
 os.environ["PATH"] = str(tools / "jdk/bin") + os.pathsep + os.environ["PATH"]
+if (tools / "sdk-maven").exists():
+    os.environ["BITWARDEN_SDK_MAVEN"] = str(tools / "sdk-maven")
 if not os.environ.get("GITHUB_TOKEN"):
     response = subprocess.check_output(["git", "credential", "fill"], input=b"protocol=https\nhost=github.com\n\n")
     credential = dict(line.split("=", 1) for line in response.decode().splitlines() if "=" in line)
