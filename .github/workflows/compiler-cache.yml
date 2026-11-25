@@ -1,0 +1,27 @@
+name: Verify official compiler dependency checksums
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch pinned official dependencies and record checksums
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib,urllib.request
+          entries = [
+            'com/android/tools/external/com-intellij/kotlin-compiler/32.4.1/kotlin-compiler-32.4.1.jar',
+            'com/android/tools/external/com-intellij/intellij-core/32.4.1/intellij-core-32.4.1.jar',
+            'com/android/tools/lint/lint-checks/32.4.1/lint-checks-32.4.1.jar',
+            'androidx/lifecycle/lifecycle-common-jvm/2.10.0/lifecycle-common-jvm-2.10.0.jar',
+          ]
+          manifest=[]
+          for entry in entries:
+              with urllib.request.urlopen('https://dl.google.com/dl/android/maven2/'+entry,timeout=60) as response:
+                  data=response.read()
+              manifest.append({'path':entry,'size':len(data),'sha256':hashlib.sha256(data).hexdigest(),'sha1':hashlib.sha1(data).hexdigest()})
+          print('OFFICIAL_MANIFEST='+json.dumps(manifest,separators=(',',':')))
+          pathlib.Path('compiler-checksums.json').write_text(json.dumps(manifest,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with: {name: official-compiler-checksums, path: compiler-checksums.json, retention-days: 1}
