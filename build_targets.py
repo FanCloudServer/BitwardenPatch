@@ -33,10 +33,13 @@ def compile_android(src):
     extra = ''
     if os.environ.get("BITWARDEN_SDK_MAVEN"):
         extra = 'settingsEvaluated { s -> def repos = s.dependencyResolutionManagement.repositories; repos.exclusiveContent { forRepository { repos.maven { url = new File(System.getenv("BITWARDEN_SDK_MAVEN")).toURI() } }; filter { includeGroup "com.bitwarden" } } }\n'
+    if os.environ.get("BITWARDEN_OFFLINE_MAVEN"):
+        extra += 'settingsEvaluated { s -> [s.pluginManagement.repositories, s.dependencyResolutionManagement.repositories].each { repos -> def local = repos.maven { url = new File(System.getenv("BITWARDEN_OFFLINE_MAVEN")).toURI(); metadataSources { mavenPom(); gradleMetadata(); artifact() } }; repos.remove(local); repos.addFirst(local) } }\n'
     open(init, "w").write('allprojects { tasks.configureEach { if (name.startsWith("lint")) enabled = false } }\n' + extra)
     wrapper = "gradlew.bat" if sys.platform == "win32" else "./gradlew"
     heap, workers = os.environ.get("NANO_HEAP", "4g"), os.environ.get("NANO_WORKERS", "2")
-    run(src, wrapper, "app:assembleFdroidRelease", "--console=plain", "--info", "--stacktrace", "--build-cache", "--init-script", init,
+    offline = ["--offline"] if os.environ.get("BITWARDEN_OFFLINE_MAVEN") else []
+    run(src, wrapper, "app:assembleFdroidRelease", *offline, "--console=plain", "--info", "--stacktrace", "--build-cache", "--init-script", init,
         f"-Dorg.gradle.jvmargs=-Xmx{heap} -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC", "-Pkotlin.compiler.execution.strategy=in-process",
         "-Pkotlin.incremental=false", f"--max-workers={workers}")
     ks, pw = keystore()
