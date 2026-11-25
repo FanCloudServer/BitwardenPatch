@@ -1,12 +1,8 @@
 name: Android build and publish
 on:
-  schedule: [{cron: "17 */6 * * *"}]
   workflow_dispatch:
     inputs:
       force: {description: Rebuild current upstream version, type: boolean, default: false}
-  push:
-    branches: [main]
-    paths: ["*.py", "scripts/**", fingerprint.txt, .github/workflows/build.yml]
 concurrency: {group: android-release, cancel-in-progress: false}
 permissions: {contents: write, packages: read}
 defaults: {run: {shell: bash}}

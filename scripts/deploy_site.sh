@@ -3,11 +3,15 @@ set -euo pipefail
 : "${DEPLOY_SSH_KEY:?Missing deployment key}"
 site=work/site
 test -s "$site/repo/index-v1.jar"
+items=(index.html repository.json data repo)
+if [[ -d "$site/source" ]]; then
+  items+=(source)
+fi
 key="$RUNNER_TEMP/bitwarden-deploy"
 trap 'rm -f "$key"' EXIT
 umask 077
 printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$key"
-tar -C "$site" -czf "$RUNNER_TEMP/bitwarden-site.tar.gz" index.html repository.json data repo
+tar -C "$site" -czf "$RUNNER_TEMP/bitwarden-site.tar.gz" "${items[@]}"
 ssh -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
   -o UserKnownHostsFile=deploy/known_hosts bitwarden-deploy@159.54.181.79 deploy < "$RUNNER_TEMP/bitwarden-site.tar.gz"
 curl --fail --silent --show-error --retry 3 "$SITE_URL/repository.json" > "$RUNNER_TEMP/published-repository.json"

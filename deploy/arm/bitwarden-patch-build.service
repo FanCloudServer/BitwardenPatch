@@ -1,0 +1,38 @@
+[Unit]
+Description=Build and publish Bitwarden Patched for Android on ARM
+Documentation=https://github.com/FanCloudServer/BitwardenPatch
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/bitwarden-patch-build-run
+WorkingDirectory=/srv/bitwarden-patch-build/source
+TimeoutStartSec=4h
+Nice=10
+IOSchedulingClass=best-effort
+IOWeight=50
+CPUWeight=80
+MemoryHigh=14G
+MemoryMax=18G
+LimitNOFILE=65536
+TasksMax=4096
+UMask=0027
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/bitwarden-patch-build /srv/bitwarden-patch
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

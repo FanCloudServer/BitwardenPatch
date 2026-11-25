@@ -1,4 +1,4 @@
-import hashlib, importlib.util, io, json, pathlib, tarfile, tempfile, unittest
+import hashlib, importlib.util, io, json, pathlib, shutil, tarfile, tempfile, unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("receiver", ROOT / "deploy/receive.py")
 receiver = importlib.util.module_from_spec(spec)
@@ -28,8 +28,10 @@ class DeploymentTests(unittest.TestCase):
         stage = pathlib.Path(directory)
         (stage / "repo").mkdir()
         (stage / "data").mkdir()
+        (stage / "source").mkdir()
         (stage / "index.html").write_text("page")
         (stage / "repo/index-v1.jar").write_bytes(b"signed-index-fixture")
+        (stage / "source/test-source.tar.gz").write_bytes(b"source")
         (stage / "repository.json").write_text(json.dumps({
             "url": receiver.SITE_URL + "/repo?fingerprint=" + receiver.FINGERPRINT,
             "fingerprint": receiver.FINGERPRINT,
@@ -37,6 +39,9 @@ class DeploymentTests(unittest.TestCase):
         (stage / "repo/test.apk").write_bytes(b"apk")
         (stage / "data/versions.json").write_text(json.dumps({"android": [{"assets": [{
             "name": "test.apk", "size": 3, "sha256": hashlib.sha256(b"apk").hexdigest()
+        }, {
+            "name": "test-source.tar.gz", "size": 6,
+            "sha256": hashlib.sha256(b"source").hexdigest(),
         }]}]}))
         return stage
 
@@ -50,6 +55,18 @@ class DeploymentTests(unittest.TestCase):
             (stage / "repo/test.apk").write_bytes(b"apk")
             (stage / "repository.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "identity"):
+                receiver.validate_site(stage)
+
+    def test_corresponding_source_matches_manifest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stage = self.prepare(directory)
+            source = stage / "source/test-source.tar.gz"
+            receiver.validate_site(stage)
+            source.write_bytes(b"tamper")
+            with self.assertRaisesRegex(ValueError, "Source archive checksum"):
+                receiver.validate_site(stage)
+            shutil.rmtree(stage / "source")
+            with self.assertRaisesRegex(ValueError, "corresponding source"):
                 receiver.validate_site(stage)
 
 if __name__ == "__main__":

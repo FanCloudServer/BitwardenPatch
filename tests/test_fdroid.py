@@ -36,6 +36,7 @@ class FdroidTests(unittest.TestCase):
             self.assertEqual(len(list((site / 'repo').glob('*.apk'))), 2)
             self.assertFalse((site / 'repo/bitwarden-patched-android-v1-x86-64.apk').exists())
             self.assertFalse((site / 'config.yml').exists())
+            self.assertTrue((site / 'icon.png').exists())
             for index in range(2, 5):
                 self.assertTrue((ROOT / f'fdroid/locale/en-US/phoneScreenshots/{index}.png').exists())
 

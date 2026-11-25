@@ -1,8 +1,5 @@
 name: Refresh F-Droid site
 on:
-  push:
-    branches: [main]
-    paths: ["docs/**", "fdroid/**", fingerprint.txt]
   workflow_dispatch:
 concurrency: {group: android-release, cancel-in-progress: false}
 permissions: {contents: write}
@@ -21,7 +18,9 @@ jobs:
         env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
         run: python3 scripts/restore_signing.py
       - name: Fetch latest Android APK
-        run: gh release download --pattern '*arm64-v8a.apk' --dir out
+        run: |
+          mkdir -p out
+          gh release download --pattern '*arm64-v8a.apk' --pattern '*source.tar.gz' --dir out
       - run: python3 sitegen.py
       - name: Deploy to ARM static website
         if: vars.SITE_URL != ''

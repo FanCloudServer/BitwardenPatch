@@ -1,0 +1,12 @@
+[Unit]
+Description=Check for a new Bitwarden Android release every six hours
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:17:00 Asia/Shanghai
+Persistent=true
+RandomizedDelaySec=10m
+AccuracySec=1m
+Unit=bitwarden-patch-build.service
+
+[Install]
+WantedBy=timers.target

@@ -3,9 +3,10 @@
 FanCloudServer 个人维护的 Android arm64-v8a 构建与 F-Droid 更新源。
 基于 [mkalmousli/BitwardenPatched](https://github.com/mkalmousli/BitwardenPatched)，保留 GPL-3.0 许可及上游归属。
 
-## 自动构建
+## 构建策略
 
-- 每 6 小时检查 Bitwarden Android 最新稳定 Release，仅构建 arm64-v8a。
+- ARM（159）作为权威构建主机，每 6 小时检查 Bitwarden Android 最新稳定 Release，仅构建 arm64-v8a。
+- GitHub Actions 保留为手动备用入口，不再按计划或普通推送自动运行。
 - 保留上游动态源码定位；匹配失败立即停止，不发布失败构建。
 - 独立应用 ID `com.x8bit.bitwarden.patched`，可以和官方版并存。
 - 构建前核对签名证书指纹；签名失败不会生成可发布版本。
@@ -19,8 +20,8 @@ Actions Secrets：`KEYSTORE_B64`（JKS 的 Base64）、`KS_PASS`（签名密码�
 私钥与密码只保存在仓库外受限目录和 GitHub Actions Secrets，不能提交到 Git。
 
 Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
-为空时只发布 Release；设置后生成带签名的 F-Droid 索引及下载页面到 `gh-pages` 分支。
-私有仓库使用 GitHub Pages 需要相应付费套餐，也可把生成的静态站部署到自有服务器。
+为空时只发布 Release；设置后生成带签名的 F-Droid 索引、APK、对应源码和下载页面，并通过受限账号部署到 ARM。
+当前私有仓库不依赖 GitHub Pages。
 手机添加站点的 `/repo?fingerprint=证书SHA256` 地址，不需要注册 F-Droid 论坛账号。
 
 ## 修改范围
@@ -34,13 +35,19 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 在 Actions 中选择 **Android build and publish → Run workflow**；只在确需重建同一版本时勾选 `force`。
 所有版本必须保留同一份签名密钥，手机才能覆盖更新。
 
-## ARM 网站部署
+## ARM 构建与部署
 
 正式站点：`https://app.12200728.xyz/bitwarden/`；F-Droid 仓库为同路径下的 `repo`。
 `DEPLOY_SSH_KEY` 是独立部署账号的密钥，只允许执行接收脚本，不允许交互式 shell 或端口转发。
-`deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引和 APK，不上传 `.git` 或签名配置。
-服务器接收程序校验归档路径、仓库身份和 APK SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
+`deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引、APK 和对应源码，不上传 `.git` 或签名配置。
+服务器接收程序校验归档路径、仓库身份、APK 和对应源码的 SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
 Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。
+
+GitHub Actions 受私有仓库可用资源限制时，ARM（159）承担权威定时构建：每天北京时间 00、06、12、18 时的 17 分检查上游稳定版，另加最多 10 分钟随机延迟。
+构建源码快照位于 `/srv/bitwarden-patch-build/source`，Gradle、Android SDK 和官方 Bitwarden SDK 缓存位于同级目录；签名文件与密码仅保存在 `/etc/bitwarden-patch-build/`。
+`bitwarden-patch-build.service` 使用 4 小时上限、构建锁和 18 GiB 内存上限，失败不会覆盖上一版站点。
+ARM 成功构建后依次验证 APK 身份、ABI、ZIP 完整性与证书，检查对应源码补丁，生成并验签 F-Droid 索引，再发布并回读正式下载哈希。
+修改页面或 F-Droid 元数据后，可运行 `sudo /usr/local/libexec/bitwarden-patch-build-run --site-only` 重新生成并发布当前已验签产物，无需重新编译 APK。
 
 ## 本地 Windows 构建
 

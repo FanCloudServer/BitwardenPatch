@@ -1,0 +1,5 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+deploy/arm/* text eol=lf
+.github/workflows/*.yml text eol=lf

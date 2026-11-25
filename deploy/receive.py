@@ -14,7 +14,7 @@ def validate_archive(archive):
         path = pathlib.PurePosixPath(item.name)
         if path.is_absolute() or any(part.startswith(".") for part in path.parts):
             raise ValueError("Unsafe archive path")
-        if not path.parts or path.parts[0] not in {"index.html", "repository.json", "repo", "data"}:
+        if not path.parts or path.parts[0] not in {"index.html", "repository.json", "repo", "data", "source"}:
             raise ValueError("Unexpected repository file")
         if not (item.isfile() or item.isdir()):
             raise ValueError("Links and special files are forbidden")
@@ -24,10 +24,14 @@ def validate_site(stage):
     config = json.loads((stage / "repository.json").read_text())
     if config != {"url": SITE_URL + "/repo?fingerprint=" + FINGERPRINT, "fingerprint": FINGERPRINT}:
         raise ValueError("Wrong repository identity")
-    if not (stage / "index.html").is_file() or not (stage / "repo/index-v1.jar").is_file():
-        raise ValueError("Missing page or signed F-Droid index")
+    if (not (stage / "index.html").is_file()
+            or not (stage / "repo/index-v1.jar").is_file()
+            or not (stage / "source").is_dir()):
+        raise ValueError("Missing page, signed F-Droid index, or corresponding source")
     versions = json.loads((stage / "data/versions.json").read_text())["android"]
-    assets = {asset["name"]: asset for version in versions for asset in version["assets"]}
+    if not versions:
+        raise ValueError("No Android versions in build manifest")
+    assets = {asset["name"]: asset for asset in versions[0]["assets"]}
     apks = list((stage / "repo").glob("*.apk"))
     if not apks:
         raise ValueError("No APKs to publish")
@@ -39,6 +43,17 @@ def validate_site(stage):
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         if digest != asset["sha256"]:
             raise ValueError("APK checksum mismatch")
+    sources = list((stage / "source").glob("*.tar.gz"))
+    if len(sources) != 1:
+        raise ValueError("Expected one corresponding source archive")
+    source = sources[0]
+    asset = assets.get(source.name)
+    if not asset or source.stat().st_size != asset["size"]:
+        raise ValueError("Source archive missing from build manifest")
+    with source.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != asset["sha256"]:
+        raise ValueError("Source archive checksum mismatch")
 
 def main():
     import fcntl

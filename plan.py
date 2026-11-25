@@ -5,24 +5,70 @@ import hashlib, json, os, subprocess as sp
 import nano
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PH = hashlib.sha1(b"".join(open(f"{HERE}/{f}", "rb").read().replace(b"\r\n", b"\n") for f in ("nano.py", "android_version.py", "sdk_cache.py", "signing.py", "build_targets.py", "build_utils.py", "brand.py", "brand_android.py", "brand_about.py", "brand_images.py", "ext.py", "release.py", "fingerprint.txt"))).hexdigest()[:7]
+PATCH_FILES = (
+    "nano.py",
+    "android_version.py",
+    "sdk_cache.py",
+    "signing.py",
+    "build_targets.py",
+    "build_utils.py",
+    "brand.py",
+    "brand_android.py",
+    "brand_about.py",
+    "brand_images.py",
+    "ext.py",
+    "release.py",
+    "fingerprint.txt",
+)
 UBU = "ubuntu-latest"
 MATRIX = {  # target: [(job id, runner, extra matrix keys)]
     "android": [("arm64-v8a", UBU, {"abi": "arm64-v8a"})],
 }
-include, tags = [], {}
-for target, jobs in MATRIX.items():
-    tag = nano.latest(target)
-    body = sp.run(["gh", "release", "view", tag, "--json", "body", "--jq", ".body"], capture_output=True, text=True).stdout
-    if f"patches {PH}" in body and os.environ.get("FORCE_BUILD") != "true":
-        print(f"{target} {tag}: already built")
-        continue
-    tags[target] = {"tag": tag, "ph": PH}
-    for i, (id_, runner, extra) in enumerate(jobs):
-        include.append({"target": target, "id": id_, "os": runner, "platform": id_ if target == "desktop" else "",
-                        "source": "1" if i == 0 else "0", **extra})
-out = os.environ.get("GITHUB_OUTPUT")
-lines = {"matrix": json.dumps({"include": include}), "tags": json.dumps(tags), "any": "1" if include else "0"}
-print(json.dumps(lines, indent=1))
-if out:
-    open(out, "a").write("".join(f"{k}={v}\n" for k, v in lines.items()))
+
+
+def patch_hash():
+    """Hash the exact build logic used in release notes and skip decisions."""
+    return hashlib.sha1(
+        b"".join(
+            open(f"{HERE}/{name}", "rb").read().replace(b"\r\n", b"\n")
+            for name in PATCH_FILES
+        )
+    ).hexdigest()[:7]
+
+
+def main():
+    ph = patch_hash()
+    include, tags = [], {}
+    for target, jobs in MATRIX.items():
+        tag = nano.latest(target)
+        body = sp.run(
+            ["gh", "release", "view", tag, "--json", "body", "--jq", ".body"],
+            capture_output=True,
+            text=True,
+        ).stdout
+        if f"patches {ph}" in body and os.environ.get("FORCE_BUILD") != "true":
+            print(f"{target} {tag}: already built")
+            continue
+        tags[target] = {"tag": tag, "ph": ph}
+        for i, (id_, runner, extra) in enumerate(jobs):
+            include.append({
+                "target": target,
+                "id": id_,
+                "os": runner,
+                "platform": id_ if target == "desktop" else "",
+                "source": "1" if i == 0 else "0",
+                **extra,
+            })
+    out = os.environ.get("GITHUB_OUTPUT")
+    lines = {
+        "matrix": json.dumps({"include": include}),
+        "tags": json.dumps(tags),
+        "any": "1" if include else "0",
+    }
+    print(json.dumps(lines, indent=1))
+    if out:
+        open(out, "a").write("".join(f"{key}={value}\n" for key, value in lines.items()))
+
+
+if __name__ == "__main__":
+    main()
