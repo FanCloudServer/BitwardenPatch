@@ -6,7 +6,7 @@ test -s "$site/repo/index-v1.jar"
 key="$RUNNER_TEMP/bitwarden-deploy"
 trap 'rm -f "$key"' EXIT
 umask 077
-printf '%s\n' "$DEPLOY_SSH_KEY" > "$key"
+printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$key"
 tar -C "$site" -czf "$RUNNER_TEMP/bitwarden-site.tar.gz" index.html repository.json data repo
 ssh -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
   -o UserKnownHostsFile=deploy/known_hosts bitwarden-deploy@159.54.181.79 deploy < "$RUNNER_TEMP/bitwarden-site.tar.gz"
