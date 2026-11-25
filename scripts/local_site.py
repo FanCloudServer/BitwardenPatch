@@ -6,7 +6,7 @@ import types
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.modules['pages'] = types.SimpleNamespace(REPO='mkalmousli/BitwardenPatched')
+sys.modules['pages'] = types.SimpleNamespace(REPO='FanCloudServer/BitwardenPatch')
 import sitegen
 
 if __name__ == '__main__':

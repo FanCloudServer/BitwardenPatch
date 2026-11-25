@@ -67,7 +67,8 @@ lines = [badges, "",
          f"built from the official [`{tag}`](https://github.com/{UPSTREAM}/releases/tag/{tag}) release. Same version number as upstream.", ""]
 if target == "android":
     lines += ["## Install", "",
-              f"- **Easiest, with automatic updates:** add `{SITE}/repo?fingerprint={FP}` to F-Droid, Droidify or Neo Store.",
+              (f"- **Automatic updates:** add `{SITE}/repo?fingerprint={FP}` to F-Droid, Droidify or Neo Store."
+               if os.environ.get("SITE_URL") else "- Download the APK from this release; the F-Droid host is not configured yet."),
               "- **Or download the APK for your phone's CPU** below. Not sure? Take `arm64-v8a`.",
               "- Installs next to the official app (`com.x8bit.bitwarden.patched`); it never replaces it.", ""]
 elif target == "desktop":
