@@ -2,6 +2,7 @@ __pycache__/
 work/
 out/
 .venv/
+.tools/
 node_modules/
 *.jks
 *.keystore

@@ -4,7 +4,8 @@
   nano.py latest <target>        newest upstream release tag
   nano.py build  <target> [tag]  clone, patch, build; artifacts land in ./out
 """
-import glob, json, os, re, shutil, subprocess as sp, sys, urllib.request
+import glob, json, os, re, shutil, subprocess as sp, sys, tarfile, urllib.request
+from android_version import set_android_version
 
 from build_targets import android, browser, desktop
 from build_utils import sub
@@ -42,7 +43,13 @@ def build(target, tag=None):
     src = f"{HERE}/work/{target}"
     shutil.rmtree(src, ignore_errors=True)
     sp.run(["git", "clone", "-q", "--depth", "1", "--branch", tag, f"https://github.com/{repo}", src], check=True)
+    if target == "android":
+        set_android_version(src, tag)
     artifacts = build_fn(src)
+    collect(target, tag, src, artifacts)
+
+
+def collect(target, tag, src, artifacts):
     os.makedirs(f"{HERE}/out", exist_ok=True)
     label = os.environ.get("NANO_PLATFORM", "")  # desktop: file names do not always carry the OS and arch
     for pattern in artifacts_glob(artifacts):
@@ -55,8 +62,14 @@ def build(target, tag=None):
         return
     # Corresponding source: the upstream tree with our patches applied (tracked files only, so no tokens or build output).
     files = sp.run(["git", "ls-files", "-z"], cwd=src, capture_output=True, check=True).stdout
-    sp.run(["tar", "czf", f"{HERE}/out/bitwarden-patched-{target}-{tag}-source.tar.gz", "--null", "-T", "-",
-            "--transform", f"s,^,bitwarden-patched-{target}-{tag}/,"], cwd=src, input=files, check=True)
+    with tarfile.open(f"{HERE}/out/bitwarden-patched-{target}-{tag}-source.tar.gz", "w:gz") as archive:
+        for raw in files.split(b"\0"):
+            if raw:
+                name = raw.decode("utf-8")
+                archive.add(f"{src}/{name}", arcname=f"bitwarden-patched-{target}-{tag}/{name}", recursive=False)
+
+
+
 
 
 if __name__ == "__main__":
