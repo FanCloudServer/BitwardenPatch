@@ -11,6 +11,7 @@ concurrency: {group: android-release, cancel-in-progress: false}
 permissions: {contents: write, packages: read}
 defaults: {run: {shell: bash}}
 env:
+  PYTHONUNBUFFERED: "1"
   FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
   GH_TOKEN: ${{ github.token }}
   GITHUB_TOKEN: ${{ github.token }}
