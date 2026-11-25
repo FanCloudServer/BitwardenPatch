@@ -8,7 +8,7 @@ def browser(src, sub):
     brand_about.browser(src, sub)
     sub(src, '"Bitwarden Password Manager"', r'"message": "Bitwarden Password Manager"', f'"message": "{NAME}"')
     sub(src, '"extDesc"', r'("extDesc": \{\s*"message": )"[^"]*"',
-        r'\1"Unofficial patch of Bitwarden. Source: https://github.com/mkalmousli/BitwardenPatched. Not affiliated with Bitwarden Inc."')
+        r'\1"Unofficial patch of Bitwarden. Source: https://github.com/FanCloudServer/BitwardenPatch. Not affiliated with Bitwarden Inc."')
     sub(src, '"__firefox__browser_specific_settings"', r'"id": "\{446900e4-[^}]*\}"',  # own add-on id, so it never collides with the official one
         f'"id": "nanowarden@mkalmousli.github.io", "update_url": "{PAGES}/firefox/updates.json"')
     for f in glob.glob(f"{src}/apps/browser/src/images/icon*.png"):
@@ -22,9 +22,9 @@ def desktop(src, sub):
     cfg = json.load(open(path))
     cfg["productName"], cfg["appId"] = NAME, "com.bitwarden.desktop.patched"
     cfg.setdefault("extraMetadata", {})["name"] = "bitwarden-patched"
-    cfg["copyright"] = "GPL-3.0. Unofficial Bitwarden patch: github.com/mkalmousli/BitwardenPatched"
-    cfg["extraMetadata"]["description"] = "Unofficial Bitwarden patch. Source: https://github.com/mkalmousli/BitwardenPatched"
-    cfg["extraMetadata"]["homepage"] = "https://github.com/mkalmousli/BitwardenPatched"
+    cfg["copyright"] = "GPL-3.0. Unofficial Bitwarden patch: github.com/FanCloudServer/BitwardenPatch"
+    cfg["extraMetadata"]["description"] = "Unofficial Bitwarden patch. Source: https://github.com/FanCloudServer/BitwardenPatch"
+    cfg["extraMetadata"]["homepage"] = "https://github.com/FanCloudServer/BitwardenPatch"
     for hook in ("afterSign", "appxManifestCreated", "publish"):
         cfg.pop(hook, None)
     cfg.get("win", {}).pop("signtoolOptions", None)

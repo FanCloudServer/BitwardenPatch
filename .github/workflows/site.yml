@@ -1,18 +1,23 @@
-name: site
+name: Refresh F-Droid site
 on:
-  push: {branches: [main]}   # every commit refreshes the website
+  push:
+    branches: [main]
+    paths: ["docs/**", "fdroid/**", fingerprint.txt]
   workflow_dispatch:
-concurrency: {group: site, cancel-in-progress: true}
-permissions: {contents: write, pages: write}
+concurrency: {group: android-release, cancel-in-progress: false}
+permissions: {contents: write}
 jobs:
   site:
+    if: vars.SITE_URL != ''
     runs-on: ubuntu-latest
-    env: {GH_TOKEN: "${{ github.token }}", GITHUB_TOKEN: "${{ github.token }}"}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q fdroidserver pillow   # reindexes the F-Droid repo when its listing metadata changed
-      - run: |
-          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/ks.jks"
-          echo "KEYSTORE=$RUNNER_TEMP/ks.jks" >> $GITHUB_ENV
-          echo "KS_PASS=${{ secrets.KS_PASS }}" >> $GITHUB_ENV
+      - run: pip install -q fdroidserver pillow
+      - name: Restore and verify signing identity
+        env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
+        run: python3 scripts/restore_signing.py
       - run: python3 sitegen.py

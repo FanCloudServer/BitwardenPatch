@@ -14,6 +14,7 @@ def fdroid(site, repo_name):
     if "KEYSTORE" not in os.environ:
         return  # a docs-only run: leave the F-Droid repo exactly as published
     OWNER, NAME = repo_name.split("/")
+    site_url = os.environ.get("SITE_URL") or f"https://{OWNER}.github.io/{NAME}"
     STATE = state.load()
     repo = f"{site}/repo"
     os.makedirs(repo, exist_ok=True)
@@ -43,7 +44,7 @@ def fdroid(site, repo_name):
             print("rotating out", name)
             os.remove(f)
     with open(f"{site}/config.yml", "w") as f:
-        f.write(f"""repo_url: https://{OWNER}.github.io/{NAME}/repo
+        f.write(f"""repo_url: {site_url.rstrip('/')}/repo
 repo_name: Bitwarden Patched
 repo_icon: icon.png
 repo_description: Patched builds of the open-source Bitwarden Android app (unofficial fork, not affiliated with Bitwarden Inc.).

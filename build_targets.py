@@ -4,12 +4,10 @@ import brand
 from build_utils import run, sub, HERE
 
 def keystore():
-    """Stable signing key from the environment (CI); otherwise a throwaway local one."""
-    path, pw = os.environ.get("KEYSTORE"), os.environ.get("KS_PASS", "nanowarden")
-    path = path or f"{HERE}/work/local.jks"
-    if not os.path.exists(path):
-        run(HERE, "keytool", "-genkeypair", "-keystore", path, "-alias", "nanowarden", "-storepass", pw,
-            "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000", "-dname", "CN=NanoWarden")
+    """Require the owner's persistent signing key; never silently generate a replacement."""
+    path, pw = os.environ.get("KEYSTORE"), os.environ.get("KS_PASS")
+    if not path or not pw or not os.path.isfile(path):
+        raise SystemExit("Configure KEYSTORE and KS_PASS before building")
     return path, pw
 
 
@@ -30,7 +28,8 @@ def android(src):
     apksigner = sorted(glob.glob(f"{os.environ['ANDROID_HOME']}/build-tools/*/apksigner"))[-1]
     for unsigned in glob.glob(f"{src}/app/build/outputs/apk/fdroid/release/*.apk"):
         abi = re.search(r"-(universal|x86_64|x86|armeabi-v7a|arm64-v8a)(?:-release)?(?:-unsigned)?\.apk$", unsigned)[1]
-        run(src, apksigner, "sign", "--ks", ks, "--ks-pass", f"pass:{pw}", "--out", f"{src}/{abi}.apk", unsigned)
+        run(src, apksigner, "sign", "--ks", ks, "--ks-pass", "env:KS_PASS", "--out", f"{src}/{abi}.apk", unsigned)
+        run(src, apksigner, "verify", "--verbose", "--print-certs", f"{src}/{abi}.apk")
     return "*.apk"
 
 
