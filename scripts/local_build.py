@@ -10,6 +10,7 @@ secrets = pathlib.Path(os.environ["USERPROFILE"]) / ".config/BitwardenPatch"
 os.environ.update({
     "JAVA_HOME": str(tools / "jdk"), "ANDROID_HOME": str(tools / "android-sdk"),
     "GRADLE_USER_HOME": str(tools / "gradle-cache"), "NANO_ABI": "arm64-v8a", "NANO_SOURCE": "1",
+    "NANO_HEAP": "6g", "NANO_WORKERS": "6",
     "KEYSTORE": str(secrets / "signing.jks"), "KS_PASS": (secrets / "password.txt").read_text(),
     "HTTP_PROXY": "http://127.0.0.1:7890", "HTTPS_PROXY": "http://127.0.0.1:7890",
     "GRADLE_OPTS": "-Dhttp.proxyHost=127.0.0.1 -Dhttp.proxyPort=7890 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7890",
@@ -18,6 +19,7 @@ os.environ.update({
 os.environ["PATH"] = str(tools / "jdk/bin") + os.pathsep + os.environ["PATH"]
 if (tools / "sdk-maven").exists():
     os.environ["BITWARDEN_SDK_MAVEN"] = str(tools / "sdk-maven")
+    os.environ.setdefault("GITHUB_TOKEN", "local-sdk-cache")
 if not os.environ.get("GITHUB_TOKEN"):
     response = subprocess.check_output(["git", "credential", "fill"], input=b"protocol=https\nhost=github.com\n\n")
     credential = dict(line.split("=", 1) for line in response.decode().splitlines() if "=" in line)
