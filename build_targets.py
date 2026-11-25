@@ -16,16 +16,22 @@ def android(src):
     sub(src, "isPremium = profile.hasPremiumPersonally",
         r"isPremium = profile\.hasPremiumPersonally == true \|\|\s*profile\.hasPremiumFromOrganization == true,",
         "isPremium = true,")
+    return compile_android(src)
+
+
+def compile_android(src):
     # The SDK comes from GitHub Packages; any valid token can read it.
     open(f"{src}/user.properties", "w").write(f"gitHubToken={os.environ['GITHUB_TOKEN']}\n")
     # Speed: no lint (it only checks, never changes the APK), parallel project execution, a larger heap, the build cache.
     init = f"{src}/../speed.init.gradle"
     open(init, "w").write('allprojects { tasks.configureEach { if (name.startsWith("lint")) enabled = false } }\n')
-    run(src, "./gradlew", "app:assembleFdroidRelease", "--console=plain", "--info", "--stacktrace", "--build-cache", "--init-script", init,
+    wrapper = "gradlew.bat" if sys.platform == "win32" else "./gradlew"
+    run(src, wrapper, "app:assembleFdroidRelease", "--console=plain", "--info", "--stacktrace", "--build-cache", "--init-script", init,
         "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC", "-Pkotlin.compiler.execution.strategy=in-process",
         "-Pkotlin.incremental=false", "--max-workers=2")
     ks, pw = keystore()
-    apksigner = sorted(glob.glob(f"{os.environ['ANDROID_HOME']}/build-tools/*/apksigner"))[-1]
+    signer_name = "apksigner.bat" if sys.platform == "win32" else "apksigner"
+    apksigner = sorted(glob.glob(f"{os.environ['ANDROID_HOME']}/build-tools/*/{signer_name}"))[-1]
     for unsigned in glob.glob(f"{src}/app/build/outputs/apk/fdroid/release/*.apk"):
         abi = re.search(r"-(universal|x86_64|x86|armeabi-v7a|arm64-v8a)(?:-release)?(?:-unsigned)?\.apk$", unsigned)[1]
         run(src, apksigner, "sign", "--ks", ks, "--ks-pass", "env:KS_PASS", "--out", f"{src}/{abi}.apk", unsigned)
