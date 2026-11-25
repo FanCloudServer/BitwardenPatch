@@ -8,7 +8,7 @@ jobs:
   checksums:
     runs-on: ubuntu-latest
     env:
-      GRADLE_USER_HOME: ${{ runner.temp }}/compiler-gradle
+      GRADLE_USER_HOME: /tmp/bitwarden-compiler-gradle
       DEPENDENCY: ${{ inputs.dependency }}
     steps:
       - uses: actions/setup-java@v4
