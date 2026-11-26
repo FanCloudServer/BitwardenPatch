@@ -1,18 +1,9 @@
 """Client identity and branding entry points."""
-import glob, json
+import json
 import brand_about
-from brand_images import fork_badge, stamp, vector_badge, NAME, PAGES
+from brand_browser import browser
+from brand_images import NAME
 from brand_android import android
-
-def browser(src, sub):
-    brand_about.browser(src, sub)
-    sub(src, '"Bitwarden Password Manager"', r'"message": "Bitwarden Password Manager"', f'"message": "{NAME}"')
-    sub(src, '"extDesc"', r'("extDesc": \{\s*"message": )"[^"]*"',
-        r'\1"Unofficial patch of Bitwarden. Source: https://github.com/FanCloudServer/BitwardenPatch. Not affiliated with Bitwarden Inc."')
-    sub(src, '"__firefox__browser_specific_settings"', r'"id": "\{446900e4-[^}]*\}"',  # own add-on id, so it never collides with the official one
-        f'"id": "nanowarden@mkalmousli.github.io", "update_url": "{PAGES}/firefox/updates.json"')
-    for f in glob.glob(f"{src}/apps/browser/src/images/icon*.png"):
-        stamp(f)
 
 
 def desktop(src, sub):

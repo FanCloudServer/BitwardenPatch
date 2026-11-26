@@ -47,12 +47,26 @@ def fill(site):
         for suffix in ("*.crx", "*.xpi"):
             for path in glob.glob(f"{site}/{directory}/{suffix}"):
                 os.remove(path)
-    sources = glob.glob(f"{HERE}/out/bitwarden-patched-android-*-source.tar.gz")
-    if sources:
-        source_dir = f"{site}/source"
-        shutil.rmtree(source_dir, ignore_errors=True)
-        os.makedirs(source_dir)
-        shutil.copy(max(sources, key=os.path.getmtime), source_dir)
+    source_dir = f"{site}/source"
+    os.makedirs(source_dir, exist_ok=True)
+    wanted = {
+        asset["name"]
+        for target in STATE.values()
+        for entry in target
+        for asset in entry["assets"]
+    }
+    for old in glob.glob(f"{source_dir}/*-source.tar.gz"):
+        if os.path.basename(old) not in wanted:
+            os.remove(old)
+    for source in glob.glob(f"{HERE}/out/*-source.tar.gz"):
+        shutil.copy2(source, source_dir)
+    browser_dir = f"{site}/browser"
+    os.makedirs(browser_dir, exist_ok=True)
+    for old in glob.glob(f"{browser_dir}/*.zip"):
+        if os.path.basename(old) not in wanted:
+            os.remove(old)
+    for package in glob.glob(f"{HERE}/out/bitwarden-patched-browser-*.zip"):
+        shutil.copy2(package, browser_dir)
     fdroid(site, REPO)
     versions(site)
 
