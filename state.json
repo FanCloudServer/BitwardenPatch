@@ -2,7 +2,7 @@
   "android": [
     {
       "tag": "v2026.11.1-bwpm",
-      "built": "2026-11-26T02:41:12Z",
+      "built": "2026-11-26T02:47:06Z",
       "patches": "9c2339d",
       "assets": [
         {
@@ -12,8 +12,8 @@
         },
         {
           "name": "bitwarden-patched-android-v2026.11.1-bwpm-source.tar.gz",
-          "size": 11281120,
-          "sha256": "40aa52e9b005abf325f3e6ac395b9025b14645cad5ca5eb3e818cd6aa618792c"
+          "size": 11281242,
+          "sha256": "68e91d1e16faed277afe3770c4d462397225b9373990d4a303d4d83be2b50626"
         }
       ]
     }
