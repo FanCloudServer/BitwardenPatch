@@ -1,0 +1,85 @@
+{
+  "METADATA_VERSION": 20002,
+  "allow_disabled_algorithms": false,
+  "bitwarden-patched-android-v2026.11.1-bwpm-arm64-v8a.apk": {
+    "hash": "a96a9405ea0bb6ff8e36804675c12b1ef0ea418fbebd266789743dd93ca3f32a",
+    "hashType": "sha256",
+    "uses-permission": [
+      [
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        null
+      ],
+      [
+        "android.permission.ACCESS_NETWORK_STATE",
+        null
+      ],
+      [
+        "android.permission.USE_BIOMETRIC",
+        null
+      ],
+      [
+        "android.permission.NFC",
+        null
+      ],
+      [
+        "android.permission.CAMERA",
+        null
+      ],
+      [
+        "horizons.permission.HEADSET_CAMERA",
+        null
+      ],
+      [
+        "android.permission.INTERNET",
+        null
+      ],
+      [
+        "android.permission.POST_NOTIFICATIONS",
+        null
+      ],
+      [
+        "android.permission.READ_USER_DICTIONARY",
+        null
+      ],
+      [
+        "android.permission.USE_FINGERPRINT",
+        null
+      ],
+      [
+        "android.permission.WAKE_LOCK",
+        null
+      ],
+      [
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        null
+      ],
+      [
+        "android.permission.FOREGROUND_SERVICE",
+        null
+      ],
+      [
+        "com.fan.bitwarden.patched.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        null
+      ]
+    ],
+    "uses-permission-sdk-23": [],
+    "features": [],
+    "icons_src": {},
+    "icons": {},
+    "antiFeatures": {},
+    "packageName": "com.fan.bitwarden.patched",
+    "versionCode": 2026110014,
+    "name": "Bitwarden Patched",
+    "versionName": "2026.11.1",
+    "minSdkVersion": 29,
+    "targetSdkVersion": 37,
+    "nativecode": [
+      "arm64-v8a"
+    ],
+    "sig": "b2764388a6435fad839a810525421ea6",
+    "signer": "23f77f57e73abe0c188e2d8169d0f4ad1e542ce2a0a81d7c370d411ecb010404",
+    "size": 62454616,
+    "apkName": "bitwarden-patched-android-v2026.11.1-bwpm-arm64-v8a.apk",
+    "added": 1795660897.0
+  }
+}
