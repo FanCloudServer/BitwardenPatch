@@ -21,13 +21,13 @@ class CiPublishTests(unittest.TestCase):
             initial = {'android': [{'tag': 'android-v2'}], 'browser': []}
             state_file.write_text(json.dumps(initial))
             responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'bad')]
-            with patch.object(preserve_browser.urllib.request, 'urlopen', side_effect=responses):
+            with patch.object(preserve_browser, 'open_url', side_effect=responses):
                 with self.assertRaisesRegex(ValueError, 'checksum'):
                     preserve_browser.preserve('https://example.com/bitwarden', root / 'out', state_file)
             self.assertEqual(json.loads(state_file.read_text()), initial)
             self.assertFalse((root / 'out' / name).exists())
             responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'zip')]
-            with patch.object(preserve_browser.urllib.request, 'urlopen', side_effect=responses) as fetch:
+            with patch.object(preserve_browser, 'open_url', side_effect=responses) as fetch:
                 preserve_browser.preserve('https://example.com/bitwarden/', root / 'out', state_file)
             self.assertEqual(fetch.call_args.args[0], 'https://example.com/bitwarden/browser/' + name)
             result = json.loads(state_file.read_text())
@@ -63,7 +63,7 @@ class CiPublishTests(unittest.TestCase):
             browser = [{'tag': 'browser-v2'}]
             state_file.write_text(json.dumps({'android': [], 'browser': browser}))
             responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'apk')]
-            with patch.object(preserve_browser.urllib.request, 'urlopen', side_effect=responses) as fetch:
+            with patch.object(preserve_browser, 'open_url', side_effect=responses) as fetch:
                 preserve_browser.preserve('https://example.com/bitwarden', root / 'out', state_file, 'android')
             self.assertEqual(fetch.call_args.args[0], 'https://example.com/bitwarden/repo/' + name)
             result = json.loads(state_file.read_text())

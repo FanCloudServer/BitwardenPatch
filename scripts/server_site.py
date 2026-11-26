@@ -1,7 +1,8 @@
-"""Render, sign, and verify the public static site."""
+"""Render, sign, and verify the authenticated static site."""
 import json, os, pathlib, shutil, subprocess, sys, tempfile, types
-import urllib.parse, urllib.request
+import urllib.parse
 from server_common import ROOT, digest, load_state, run
+from site_http import open_url
 
 SITE_REPOSITORY = "FanCloudServer/BitwardenPatch"
 
@@ -53,8 +54,7 @@ def render_site(site, state_file, baseline=None):
 
 
 def download_and_hash(url, expected, expected_size):
-    request = urllib.request.Request(url, headers={"User-Agent": "bitwarden-patch-build/1"})
-    with urllib.request.urlopen(request, timeout=120) as response, tempfile.NamedTemporaryFile() as output:
+    with open_url(url, timeout=120) as response, tempfile.NamedTemporaryFile() as output:
         if response.status != 200:
             raise SystemExit(f"Published artifact returned HTTP {response.status}: {url}")
         shutil.copyfileobj(response, output, 1024 * 1024)
@@ -67,10 +67,7 @@ def download_and_hash(url, expected, expected_size):
 def verify_published(site_url, state_file):
     state = load_state(state_file)
     base = site_url.rstrip("/")
-    request = urllib.request.Request(
-        f"{base}/data/versions.json", headers={"User-Agent": "bitwarden-patch-build/1"},
-    )
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with open_url(f"{base}/data/versions.json", timeout=30) as response:
         website = json.load(response)
     for target in ("android", "browser"):
         entries = state.get(target, [])

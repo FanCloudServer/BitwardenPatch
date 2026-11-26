@@ -21,7 +21,7 @@ Actions Secrets：`KEYSTORE_B64`（JKS 的 Base64）、`KS_PASS`（签名密码�
 
 Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 为空时只发布 Release；设置后生成带签名的 F-Droid 索引、APK、对应源码和下载页面，并通过受限账号部署到 ARM。
-当前公开仓库继续使用 ARM 自有站点，不依赖 GitHub Pages。
+当前私有仓库使用 ARM 自有站点，不依赖 GitHub Pages；日常构建与发布由 ARM 执行。
 手机添加站点的 `/repo?fingerprint=证书SHA256` 地址，不需要注册 F-Droid 论坛账号。
 
 ## 修改范围
@@ -40,6 +40,9 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 ## ARM 构建与部署
 
 正式站点：`https://app.12200728.xyz/bitwarden/`；F-Droid 仓库为同路径下的 `repo`。
+下载站、软件源索引、APK、插件与源码均需要独立下载账号。浏览器弹出账号密码验证；F-Droid 客户端添加源后输入同一账号密码，不能使用网页的统一登录会话代替。
+Nginx 账号哈希在 `/etc/nginx/auth/bitwarden-patch.htpasswd`；ARM 发布回读凭据在 `/etc/bitwarden-patch-build/download-auth.json`（root/0600）。`scripts/site_http.py` 仅向配置的下载站路径发送凭据，并拒绝将认证信息跟随重定向发送到其他地址。
+修改下载账号密码时须同步维护发布回读凭据。凭据不能提交 Git 或写入公开链接；历史 GitHub 手动工作流若要发布到此私有站点，也需另行提供认证配置，目前使用 ARM 发布。
 `DEPLOY_SSH_KEY` 是独立部署账号的密钥，只允许执行接收脚本，不允许交互式 shell 或端口转发。
 `deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引、APK 和对应源码，不上传 `.git` 或签名配置。
 GitHub 单目标发布通过 `scripts/preserve_site.py` 从正式站点保留另一目标的产物及源码，逐个核对大小和 SHA-256；部署归档将 F-Droid 链接转换为普通文件，发布后回读版本清单。Android 和浏览器工作流共用发布锁。

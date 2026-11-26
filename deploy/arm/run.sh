@@ -35,12 +35,13 @@ export NANO_HEAP=${NANO_HEAP:-10g}
 export NANO_WORKERS=${NANO_WORKERS:-4}
 export PYTHONUNBUFFERED=1
 export GIT_TERMINAL_PROMPT=0
-export PATH="$JAVA_HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export PATH="$JAVA_HOME/bin:/srv/bitwarden-patch-build/toolchains/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+export NPM_CONFIG_CACHE=/srv/bitwarden-patch-build/cache/npm
 export TMPDIR=/srv/bitwarden-patch-build/work/tmp
 export HOME=/srv/bitwarden-patch-build/work/home
 unset ANDROID_PREFS_ROOT
 
-install -d -m 700 "$TMPDIR" "$HOME" "$ANDROID_USER_HOME"
+install -d -m 700 "$TMPDIR" "$HOME" "$ANDROID_USER_HOME" "$NPM_CONFIG_CACHE"
 cd "$BITWARDEN_SOURCE"
 if [[ -x work/android/gradlew ]]; then
   (cd work/android && ./gradlew --stop >/dev/null 2>&1 || true)
