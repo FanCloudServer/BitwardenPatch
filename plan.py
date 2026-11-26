@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Decide what CI has to build: newest upstream tag per target, minus targets whose release already carries the current
 patch hash. Writes the job matrix (one entry per ABI / platform) and the tags to $GITHUB_OUTPUT."""
-import hashlib, json, os, subprocess as sp
+import hashlib, json, os, pathlib, subprocess as sp
 import nano
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,6 +24,7 @@ PATCH_FILES = (
 UBU = "ubuntu-latest"
 MATRIX = {  # target: [(job id, runner, extra matrix keys)]
     "android": [("arm64-v8a", UBU, {"abi": "arm64-v8a"})],
+    "browser": [("browser", UBU, {})],
 }
 
 
@@ -31,7 +32,7 @@ def patch_hash():
     """Hash the exact build logic used in release notes and skip decisions."""
     return hashlib.sha1(
         b"".join(
-            open(f"{HERE}/{name}", "rb").read().replace(b"\r\n", b"\n")
+            pathlib.Path(HERE, name).read_bytes().replace(b"\r\n", b"\n")
             for name in PATCH_FILES
         )
     ).hexdigest()[:7]
@@ -40,7 +41,12 @@ def patch_hash():
 def main():
     ph = patch_hash()
     include, tags = [], {}
+    requested = os.environ.get("BUILD_TARGET", "android")
+    if requested not in MATRIX:
+        raise SystemExit(f"Unsupported build target: {requested}")
     for target, jobs in MATRIX.items():
+        if target != requested:
+            continue
         tag = nano.latest(target)
         body = sp.run(
             ["gh", "release", "view", tag, "--json", "body", "--jq", ".body"],
@@ -68,7 +74,8 @@ def main():
     }
     print(json.dumps(lines, indent=1))
     if out:
-        open(out, "a").write("".join(f"{key}={value}\n" for key, value in lines.items()))
+        with open(out, "a") as stream:
+            stream.write("".join(f"{key}={value}\n" for key, value in lines.items()))
 
 
 if __name__ == "__main__":

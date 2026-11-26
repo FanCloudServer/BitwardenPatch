@@ -42,7 +42,7 @@ def size(n):
     return f"{n / 1048576:.1f} MB"
 
 
-files = sorted(glob.glob("out/*"), key=lambda f: (ORDER.index(kind(f)) if kind(f) in ORDER else 99, f))
+files = sorted((f for f in glob.glob("out/*") if not f.endswith("SHA256SUMS")), key=lambda f: (ORDER.index(kind(f)) if kind(f) in ORDER else 99, f))
 if target == "desktop":
     files.sort(key=lambda f: (os.path.basename(f).endswith("source.tar.gz"), f))
 base = f"https://github.com/{REPO}/releases/download/{tag}"
@@ -78,8 +78,9 @@ elif target == "desktop":
               "- Builds are not code-signed, so Windows SmartScreen and macOS Gatekeeper will warn the first time. Check the SHA-256 below if in doubt.", ""]
 else:
     lines += ["## Install", "",
-              f"- **Firefox / Chrome with automatic updates:** use the `.xpi` / `.crx` below (update manifests are served from {SITE}).",
-              "- Zips work everywhere as an unpacked extension but do not update themselves.", ""]
+              "- Chrome / Edge / Brave: unzip the Chromium ZIP and load the unpacked extension in developer mode.",
+              "- Firefox: temporarily load manifest.json from the Firefox ZIP through about:debugging.",
+              "- These builds are not store-signed and do not update themselves.", ""]
 lines += ["## Downloads", "", "| File | For | Size | SHA-256 |", "|---|---|---|---|", *rows, "",
           "Full checksums are in the `SHA256SUMS` asset. GitHub also attaches the repository source (`Source code`, zip and tar.gz) to every release.", ""]
 if target == "android":
@@ -87,7 +88,7 @@ if target == "android":
 lines += ["## What is patched", "",
           "- The client-side premium check is always on (built-in TOTP codes and other local features).",
           "- Own name, application id and a fork badge on the original logo.",
-          {"android": "- Android: one APK per CPU architecture.", "browser": "- Own Firefox add-on id and Chrome update channel.",
+          {"android": "- Android: one APK per CPU architecture.", "browser": "- Own Firefox add-on id; no store update channels.",
            "desktop": "- Own app name and id, no auto-update from Bitwarden's servers, no code signing."}[target],
           f"- Nothing else changes. [Full patch list]({'https://github.com/' + REPO}#patches).", "",
           "Server-enforced features still follow your account's plan. Unofficial, not affiliated with Bitwarden Inc.", "",

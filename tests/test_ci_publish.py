@@ -2,7 +2,7 @@ import hashlib, importlib.util, io, json, pathlib, subprocess, sys, tarfile, tem
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('preserve_browser', ROOT / 'scripts/preserve_browser.py')
+spec = importlib.util.spec_from_file_location('preserve_browser', ROOT / 'scripts/preserve_site.py')
 preserve_browser = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(preserve_browser)
 
