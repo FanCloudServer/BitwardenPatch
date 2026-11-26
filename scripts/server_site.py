@@ -30,7 +30,7 @@ def render_site(site, state_file, baseline=None):
     import sitegen
     sitegen.fill(str(site))
     required = [site / "index.html", site / "repository.json", site / "data/versions.json",
-                site / "repo/index-v1.jar"]
+                site / "repo/index-v1.jar", site / "style.css", site / "site.js", site / "browser.js"]
     if not all(path.is_file() for path in required):
         raise SystemExit("Generated site is incomplete")
     with tempfile.TemporaryDirectory() as directory:

@@ -1,95 +1,76 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bitwarden Patch · Android + 浏览器扩展</title>
-<style>
-:root{font:16px/1.7 system-ui;color-scheme:light dark;background:#10222b;color:#e4f0f2}body{max-width:900px;margin:60px auto;padding:24px}a{color:#70dfce}h1{font-size:42px;line-height:1.2}section{background:#19323d;border:1px solid #37525b;border-radius:18px;padding:24px;margin:24px 0}.buttons{display:flex;flex-wrap:wrap;gap:12px}.button{display:inline-block;background:#70dfce;color:#10222b;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none}.secondary{background:transparent;border:1px solid #70dfce;color:#70dfce}code{overflow-wrap:anywhere}small,.note{color:#aec3cb}li{margin:10px 0}
-</style>
-<header><small>FanCloudServer / Android + Chromium / Firefox</small><h1>Bitwarden Patch</h1><p>个人维护的 Bitwarden 修改版。基于官方开源客户端，保留上游许可与源码归属。</p></header>
-<section><h2>Android APK</h2><div id="downloads">正在读取版本信息…</div><p><a id="source" hidden class="button secondary">下载对应的修改源码</a></p></section>
-<section><h2>浏览器扩展</h2><div id="browser-downloads" class="buttons">正在读取版本信息…</div><p id="browser-source-line" hidden><a id="browser-source" class="button secondary">下载对应的修改源码</a></p>
-<p class="note">Chromium 版：解压 ZIP，在 Chrome、Edge 或 Brave 扩展页开启开发者模式并选择“加载已解压的扩展”。Firefox 版：在 <code>about:debugging</code> 临时加载 ZIP 中的 <code>manifest.json</code>。未上架商店且未签名，Firefox 重启后可能消失，扩展也不会自动更新。</p></section>
-<section><h2>通过 F-Droid 更新 Android</h2><p>在 F-Droid 客户端打开“设置 → 软件源 → 添加软件源”，粘贴下面的完整地址。</p><p><a id="fdroid" href="#">正在生成仓库地址…</a></p><p><code id="address"></code></p><p><small>签名证书 SHA-256</small><br><code id="fingerprint"></code></p></section>
-<section><h2>版本记录</h2><p>Android</p><ul id="android-history"></ul><p>浏览器扩展</p><ul id="browser-history"></ul></section>
-<footer><p>仅修改客户端 Premium 判断、名称、包名与标识，不授予官方云服务订阅权益。修改版与 Bitwarden Inc. 无隶属关系。</p><p><a href="https://github.com/FanCloudServer/BitwardenPatch">BitwardenPatch</a> · <a href="https://github.com/bitwarden/android">Bitwarden Android</a> · <a href="https://github.com/bitwarden/clients">Bitwarden Clients</a> · GPL-3.0</p></footer>
-<script type="module">
-const versionData = await fetch('data/versions.json').then(response => {
-  if (!response.ok) throw new Error('versions.json');
-  return response.json();
-});
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bitwarden Patch · Android 与浏览器扩展</title>
+<meta name="description" content="FanCloudServer 维护的 Bitwarden Android 修改版、F-Droid 更新源及 Chromium/Firefox 浏览器扩展。">
+<meta name="theme-color" content="#0f766e"><meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<a class="skip" href="#main">跳到主要内容</a>
+<svg class="sprite" aria-hidden="true"><defs>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="puzzle" viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0v1h4v4h1a2 2 0 1 1 0 4h-1v5h-5v-1a2 2 0 1 0-4 0v1H4v-5h1a2 2 0 1 0 0-4H4V5h6z"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5m8-10l5 5-5 5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
+<symbol id="github" viewBox="0 0 24 24"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 3-.3 6-1.5 6-6.5a5 5 0 0 0-1.3-3.5 4.6 4.6 0 0 0-.1-3.5S17.8 2.7 16.5 4a12 12 0 0 0-6 0C9.2 2.7 8.1 3 8.1 3a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 6.7 10c0 5 3 6.2 6 6.5-.6.6-.6 1.2-.5 2V21"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header class="site-header">
+<a class="brand" href="#"><span class="logo"><svg viewBox="0 0 64 64"><path d="M32 6 10 15v18c0 13 9 21 22 27 13-6 22-14 22-27V15z"/><path d="M32 14v37c-10-5-15-11-15-19V18z"/><text x="46" y="50">P</text></svg></span><b>Bitwarden Patch</b></a>
+<nav><a href="#android">Android</a><a href="#browser">浏览器</a><a href="#versions">版本</a><a href="#faq">FAQ</a></nav>
+<a class="github" href="https://github.com/FanCloudServer/BitwardenPatch" aria-label="GitHub"><svg class="i fill"><use href="#github"/></svg><span>GitHub</span></a>
+</header>
+<main id="main">
+<section class="hero">
+<div class="eyebrow">FanCloudServer · 非官方 GPL 构建</div>
+<h1>Bitwarden，<span>已修改，持续可用。</span></h1>
+<p class="lead">基于官方开源客户端，启用客户端 Premium 判断，同时保留正常登录、同步与加密流程。提供 Android、F-Droid、Chromium 与 Firefox 版本，并同步发布对应源码。</p>
+<div class="cta-row"><a class="btn" id="hero-android" href="#android"><svg class="i"><use href="#phone"/></svg><span>Android<small>正在读取版本…</small></span></a><a class="btn alt" id="hero-browser" href="#browser"><svg class="i"><use href="#puzzle"/></svg><span>浏览器扩展<small>Chromium + Firefox</small></span></a></div>
+<div class="badges"><span>独立应用 ID</span><span>源码同发</span><span>每天检查更新</span></div>
+</section>
 
-function link(className, href, text) {
-  const anchor = document.createElement('a');
-  anchor.className = className;
-  anchor.href = href;
-  anchor.textContent = text;
-  return anchor;
-}
+<section id="android" class="section">
+<div class="section-title"><span class="section-icon"><svg class="i"><use href="#phone"/></svg></span><div><h2>Android</h2><p>与官方 Bitwarden 并存，需要 Android 8 或更高版本。</p></div></div>
+<div class="two">
+<article class="card"><div class="card-head"><h3>下载 APK</h3><span class="tag">最新版</span></div><div id="downloads" class="download-stack skeleton">正在读取 Android 版本…</div><div class="source-line"><a id="source" class="btn secondary" hidden>下载对应源码</a></div><details class="hash"><summary>SHA-256 校验值</summary><code id="apk-hash"></code></details></article>
+<article class="card"><div class="card-head"><h3>F-Droid 更新源</h3><span class="tag">自动更新</span></div><p class="muted">在 F-Droid、Droidify 或 Neo Store 中添加以下软件源。签名指纹保持不变。</p><div class="action-row"><a id="fdroid" class="btn" href="#"><svg class="i"><use href="#download"/></svg><span>添加软件源</span></a><button class="btn alt" id="copy-fdroid" type="button"><svg class="i"><use href="#copy"/></svg><span>复制地址</span></button></div><code id="address" class="full-code">正在读取…</code><details class="hash"><summary>签名证书 SHA-256</summary><code id="fingerprint"></code></details></article>
+</div>
+</section>
 
-const android = versionData.android?.[0];
-const apk = android?.assets.find(asset => asset.name.endsWith('-arm64-v8a.apk'));
-const downloads = document.querySelector('#downloads');
-downloads.replaceChildren();
-if (apk) {
-  downloads.append(link('button', new URL(apk.name, new URL('repo/', location.href)),
-    `下载 ${android.tag} · arm64-v8a`));
-  const checksum = document.createElement('p');
-  checksum.textContent = `SHA-256: ${apk.sha256}`;
-  downloads.append(checksum);
-  const androidSource = android.assets.find(asset => asset.name.endsWith('-source.tar.gz'));
-  if (androidSource) {
-    const source = document.querySelector('#source');
-    source.href = new URL(androidSource.name, new URL('source/', location.href));
-    source.textContent = `下载 ${android.tag} 对应的修改源码`;
-    source.hidden = false;
-  }
-} else {
-  downloads.textContent = 'Android 首个版本尚在构建，请稍后刷新。';
-}
+<section id="browser" class="section">
+<div class="section-title"><span class="section-icon"><svg class="i"><use href="#puzzle"/></svg></span><div><h2>浏览器扩展</h2><p>Firefox、Chrome、Brave、Edge 和其他 Chromium 浏览器。</p></div></div>
+<article class="card browser-card"><div id="browser-tabs" class="tabs" role="tablist" aria-label="选择浏览器"></div><div id="browser-panel" class="browser-panel skeleton">正在读取浏览器扩展版本…</div><div class="source-line"><a id="browser-source" class="btn secondary" hidden>下载浏览器扩展对应源码</a></div></article>
+</section>
 
-const browser = versionData.browser?.[0];
-const browserDownloads = document.querySelector('#browser-downloads');
-browserDownloads.replaceChildren();
-if (browser) {
-  const chrome = browser.assets.find(asset => asset.name.endsWith('-dist-chrome.zip'));
-  const firefox = browser.assets.find(asset => asset.name.endsWith('-dist-firefox.zip'));
-  if (chrome) browserDownloads.append(link('button',
-    new URL(chrome.name, new URL('browser/', location.href)),
-    `Chrome / Edge / Brave · ${browser.tag}`));
-  if (firefox) browserDownloads.append(link('button secondary',
-    new URL(firefox.name, new URL('browser/', location.href)),
-    `Firefox ZIP · ${browser.tag}`));
-  const browserSource = browser.assets.find(asset => asset.name.endsWith('-source.tar.gz'));
-  if (browserSource) {
-    const source = document.querySelector('#browser-source');
-    source.href = new URL(browserSource.name, new URL('source/', location.href));
-    source.textContent = `下载 ${browser.tag} 对应的修改源码`;
-    document.querySelector('#browser-source-line').hidden = false;
-  }
-} else {
-  browserDownloads.textContent = '浏览器扩展尚在构建，请稍后刷新。';
-}
+<section class="section facts-section"><ul class="facts">
+<li><svg class="i"><use href="#refresh"/></svg><div><b>持续检查</b>每天北京时间 00、06、12、18 时检查上游。</div></li>
+<li><svg class="i"><use href="#lock"/></svg><div><b>可验证</b>稳定签名、SHA-256 与对应源码。</div></li>
+<li><svg class="i"><use href="#code"/></svg><div><b>开源</b>保留 GPL-3.0 许可和上游归属。</div></li>
+<li><svg class="i"><use href="#puzzle"/></svg><div><b>独立身份</b>Android 使用自己的应用 ID。</div></li>
+</ul></section>
 
-function history(target, element) {
-  for (const entry of versionData[target] || []) {
-    const item = document.createElement('li');
-    item.textContent = `${entry.tag} · ${new Date(entry.built).toLocaleString('zh-CN')}`;
-    document.querySelector(element).append(item);
-  }
-}
-history('android', '#android-history');
-history('browser', '#browser-history');
+<section id="versions" class="section">
+<div class="section-title"><span class="section-icon">≡</span><div><h2>版本记录</h2><p>当前站点保留的 Android 与浏览器构建。</p></div></div>
+<article class="card"><h3>Android</h3><div id="android-versions" class="release-list skeleton">正在读取…</div><h3 class="release-heading">浏览器扩展</h3><div id="browser-versions" class="release-list skeleton">正在读取…</div></article>
+</section>
 
-try {
-  const config = await fetch('repository.json').then(response => {
-    if (!response.ok) throw new Error('repository.json');
-    return response.json();
-  });
-  const fdroid = document.querySelector('#fdroid');
-  fdroid.href = config.url;
-  fdroid.textContent = '添加 F-Droid 软件源';
-  document.querySelector('#address').textContent = config.url;
-  document.querySelector('#fingerprint').textContent = config.fingerprint;
-} catch {
-  document.querySelector('#fdroid').textContent = '暂时无法读取 F-Droid 软件源';
-}
-</script></html>
+<section id="faq" class="section">
+<div class="section-title"><span class="section-icon"><svg class="i"><use href="#help"/></svg></span><div><h2>常见问题</h2><p>安装、更新与修改范围。</p></div></div>
+<div class="faq">
+<details><summary>这是 Bitwarden 官方版本吗？</summary><p>不是。它是基于 Bitwarden 开源客户端的非官方修改版，与 Bitwarden Inc. 无隶属关系。</p></details>
+<details><summary>它会替换官方 Bitwarden 吗？</summary><p>Android 使用 <code>com.fan.bitwarden.patched</code>，可与官方应用并存。请使用你原来的 Bitwarden 或 Vaultwarden 账号登录。</p></details>
+<details><summary>Chrome、Edge 或 Brave 如何安装？</summary><p>下载 Chromium ZIP 并解压；打开扩展管理页，启用开发者模式，点击“加载已解压的扩展”，选择解压目录。</p></details>
+<details><summary>Firefox 如何安装和更新？</summary><p>打开 <code>about:debugging</code>，选择“临时载入附加组件”，选取 ZIP 中的 <code>manifest.json</code>。重启 Firefox 后可能需要重新加载，更新时重新下载即可。</p></details>
+<details><summary>扩展会自动更新吗？</summary><p>不会。浏览器扩展未上架商店，也没有商店更新服务；Android 可通过 F-Droid 更新，浏览器扩展需要手动替换。</p></details>
+<details><summary>修改了哪些内容？</summary><p>仅修改客户端 Premium 判断、名称、包名与标识，不授予 Bitwarden 官方云服务权益。加密、网络与同步代码不因补丁改变。</p></details>
+</div>
+</section>
+</main>
+<footer><p>非官方修改版，与 Bitwarden Inc. 无隶属关系。仅用于说明基于其 GPL-3.0 开源客户端。</p><p><a href="https://github.com/FanCloudServer/BitwardenPatch">BitwardenPatch</a> · <a href="https://github.com/bitwarden/android">Bitwarden Android</a> · <a href="https://github.com/bitwarden/clients">Bitwarden Clients</a> · GPL-3.0</p></footer>
+</div>
+<script type="module" src="site.js"></script>
+</body></html>

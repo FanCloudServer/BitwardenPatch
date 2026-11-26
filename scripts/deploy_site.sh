@@ -3,7 +3,7 @@ set -euo pipefail
 : "${DEPLOY_SSH_KEY:?Missing deployment key}"
 site=work/site
 test -s "$site/repo/index-v1.jar"
-items=(index.html repository.json data repo)
+items=(index.html style.css site.js browser.js repository.json data repo)
 if [[ -d "$site/browser" ]]; then
   items+=(browser)
 fi

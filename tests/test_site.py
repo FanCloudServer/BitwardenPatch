@@ -29,6 +29,8 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(len(parser.ids), len(set(parser.ids)))
         self.assertIn('downloads', parser.ids)
         self.assertIn('fingerprint', parser.ids)
+        self.assertIn('browser', parser.ids)
+        self.assertIn('versions', parser.ids)
 
     def test_release_downloads_and_binary_cleanup(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -37,6 +39,12 @@ class SiteTests(unittest.TestCase):
             old.write_bytes(b'old binary')
             sitegen.fill(directory)
             self.assertFalse(old.exists())
+            self.assertEqual((Path(directory) / 'style.css').read_text(),
+                             (ROOT / 'docs/style.css').read_text())
+            self.assertEqual((Path(directory) / 'site.js').read_text(),
+                             (ROOT / 'docs/site.js').read_text())
+            self.assertEqual((Path(directory) / 'browser.js').read_text(),
+                             (ROOT / 'docs/browser.js').read_text())
             data = json.loads((Path(directory) / 'data/versions.json').read_text())
             for target, entries in sitegen.STATE.items():
                 self.assertEqual(len(data[target]), min(len(entries), sitegen.KEEP))

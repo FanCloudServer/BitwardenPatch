@@ -15,7 +15,8 @@ def validate_archive(archive):
         if path.is_absolute() or any(part.startswith(".") for part in path.parts):
             raise ValueError("Unsafe archive path")
         if not path.parts or path.parts[0] not in {
-            "index.html", "repository.json", "repo", "browser", "data", "source"
+            "index.html", "style.css", "site.js", "browser.js",
+            "repository.json", "repo", "browser", "data", "source"
         }:
             raise ValueError("Unexpected repository file")
         if not (item.isfile() or item.isdir()):

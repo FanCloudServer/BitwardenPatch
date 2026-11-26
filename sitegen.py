@@ -30,6 +30,8 @@ def versions(site):
 
 def fill(site):
     shutil.copy(f"{HERE}/docs/index.html", f"{site}/index.html")
+    for name in ("style.css", "site.js", "browser.js"):
+        shutil.copy2(f"{HERE}/docs/{name}", f"{site}/{name}")
     site_url = os.environ.get("SITE_URL") or f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"
     with open(f"{HERE}/fingerprint.txt") as stream:
         fingerprint = stream.read().strip()

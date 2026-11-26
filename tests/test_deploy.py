@@ -23,6 +23,9 @@ class DeploymentTests(unittest.TestCase):
                     receiver.validate_archive(archive)
         with self.archive("repo/app.apk") as archive:
             self.assertEqual(len(receiver.validate_archive(archive)), 1)
+        for name in ("style.css", "site.js", "browser.js"):
+            with self.subTest(allowed=name), self.archive(name) as archive:
+                self.assertEqual(len(receiver.validate_archive(archive)), 1)
 
     def prepare(self, directory):
         stage = pathlib.Path(directory)
