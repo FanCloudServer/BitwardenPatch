@@ -40,6 +40,7 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 正式站点：`https://app.12200728.xyz/bitwarden/`；F-Droid 仓库为同路径下的 `repo`。
 `DEPLOY_SSH_KEY` 是独立部署账号的密钥，只允许执行接收脚本，不允许交互式 shell 或端口转发。
 `deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引、APK 和对应源码，不上传 `.git` 或签名配置。
+GitHub Android 发布会从正式站点保留已发布的浏览器扩展及对应源码，逐个核对大小和 SHA-256；部署归档将 F-Droid 链接转换为普通文件，发布后回读版本清单。
 服务器接收程序校验归档路径、仓库身份、APK 和对应源码的 SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
 Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。
 
