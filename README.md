@@ -21,7 +21,7 @@ Actions Secrets：`KEYSTORE_B64`（JKS 的 Base64）、`KS_PASS`（签名密码�
 
 Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 为空时只发布 Release；设置后生成带签名的 F-Droid 索引、APK、对应源码和下载页面，并通过受限账号部署到 ARM。
-当前私有仓库不依赖 GitHub Pages。
+当前公开仓库继续使用 ARM 自有站点，不依赖 GitHub Pages。
 手机添加站点的 `/repo?fingerprint=证书SHA256` 地址，不需要注册 F-Droid 论坛账号。
 
 ## 修改范围
@@ -43,7 +43,7 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 服务器接收程序校验归档路径、仓库身份、APK 和对应源码的 SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
 Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。
 
-GitHub Actions 受私有仓库可用资源限制时，ARM（159）承担权威定时构建：每天北京时间 00、06、12、18 时的 17 分检查上游稳定版，另加最多 10 分钟随机延迟。
+此前因 GitHub 私有仓库资源限制迁移到 ARM；仓库公开后，ARM（159）继续承担权威定时构建：每天北京时间 00、06、12、18 时的 17 分检查上游稳定版，另加最多 10 分钟随机延迟。
 构建源码快照位于 `/srv/bitwarden-patch-build/source`，Gradle、Android SDK 和官方 Bitwarden SDK 缓存位于同级目录；签名文件与密码仅保存在 `/etc/bitwarden-patch-build/`。
 浏览器扩展使用项目独立的 Node.js 24 LTS：`/srv/bitwarden-patch-build/toolchains/node`；npm 缓存位于 `/srv/bitwarden-patch-build/cache/npm`，不替换系统 Node。
 `bitwarden-patch-build.service` 使用 4 小时上限、构建锁和 18 GiB 内存上限，失败不会覆盖上一版站点。
