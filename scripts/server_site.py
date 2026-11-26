@@ -6,7 +6,7 @@ from server_common import ROOT, digest, load_state, run
 SITE_REPOSITORY = "FanCloudServer/BitwardenPatch"
 
 
-def record_candidate_state(current, candidate, tag, patch_hash):
+def record_candidate_state(current, candidate, target, tag, patch_hash):
     candidate.parent.mkdir(parents=True, exist_ok=True)
     if current.exists():
         shutil.copy2(current, candidate)
@@ -15,15 +15,18 @@ def record_candidate_state(current, candidate, tag, patch_hash):
     environment = os.environ.copy()
     environment["BITWARDEN_STATE_FILE"] = str(candidate)
     subprocess.run(
-        [sys.executable, str(ROOT / "state.py"), "record", "android", tag, patch_hash],
+        [sys.executable, str(ROOT / "state.py"), "record", target, tag, patch_hash],
         cwd=ROOT, env=environment, check=True,
     )
 
 
-def render_site(site, state_file):
+def render_site(site, state_file, baseline=None):
     site.mkdir(parents=True, exist_ok=True)
+    if baseline and baseline.is_dir():
+        shutil.copytree(baseline, site, dirs_exist_ok=True)
     os.environ["BITWARDEN_STATE_FILE"] = str(state_file)
     sys.modules["pages"] = types.SimpleNamespace(REPO=SITE_REPOSITORY)
+    sys.modules.pop("sitegen", None)
     import sitegen
     sitegen.fill(str(site))
     required = [site / "index.html", site / "repository.json", site / "data/versions.json",
@@ -62,21 +65,22 @@ def download_and_hash(url, expected, expected_size):
 
 
 def verify_published(site_url, state_file):
-    entry = load_state(state_file)["android"][0]
+    state = load_state(state_file)
     base = site_url.rstrip("/")
     request = urllib.request.Request(
         f"{base}/data/versions.json", headers={"User-Agent": "bitwarden-patch-build/1"},
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         website = json.load(response)
-    if website["android"][0]["tag"] != entry["tag"]:
-        raise SystemExit("Published version metadata does not match the new state")
-    for asset in entry["assets"]:
-        name = asset["name"]
-        if name.endswith(".apk"):
-            path = f"repo/{urllib.parse.quote(name)}"
-        elif name.endswith("-source.tar.gz"):
-            path = f"source/{urllib.parse.quote(name)}"
-        else:
+    for target in ("android", "browser"):
+        entries = state.get(target, [])
+        if not entries:
             continue
-        download_and_hash(f"{base}/{path}", asset["sha256"], asset["size"])
+        if not website.get(target) or website[target][0]["tag"] != entries[0]["tag"]:
+            raise SystemExit(f"Published {target} metadata does not match the new state")
+        for asset in entries[0]["assets"]:
+            directory = ("repo" if asset["name"].endswith(".apk")
+                         else "browser" if asset["name"].endswith(".zip")
+                         else "source")
+            path = f"{directory}/{urllib.parse.quote(asset['name'])}"
+            download_and_hash(f"{base}/{path}", asset["sha256"], asset["size"])

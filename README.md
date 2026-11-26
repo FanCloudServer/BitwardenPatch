@@ -1,16 +1,16 @@
 # BitwardenPatch
 
-FanCloudServer 个人维护的 Android arm64-v8a 构建与 F-Droid 更新源。
+FanCloudServer 个人维护的 Android arm64-v8a 与浏览器扩展构建站点。
 基于 [mkalmousli/BitwardenPatched](https://github.com/mkalmousli/BitwardenPatched)，保留 GPL-3.0 许可及上游归属。
 
 ## 构建策略
 
-- ARM（159）作为权威构建主机，每 6 小时检查 Bitwarden Android 最新稳定 Release，仅构建 arm64-v8a。
+- ARM（159）作为权威构建主机，每 6 小时检查 Bitwarden Android 与浏览器扩展最新稳定 Release；Android 仅构建 arm64-v8a，浏览器生成 Chromium 和 Firefox ZIP。
 - GitHub Actions 保留为手动备用入口，不再按计划或普通推送自动运行。
 - 保留上游动态源码定位；匹配失败立即停止，不发布失败构建。
 - 独立应用 ID `com.fan.bitwarden.patched`，可以和官方版并存。
 - 构建前核对签名证书指纹；签名失败不会生成可发布版本。
-- ARM 将 APK、修改后的对应源码包、签名索引和网站发布到 `https://app.12200728.xyz/bitwarden/`。
+- ARM 将 APK、浏览器 ZIP、各自的修改后源码、签名索引和网站发布到 `https://app.12200728.xyz/bitwarden/`。
 - GitHub Actions 手动备用构建会发布 APK、对应源码和完整 SHA256SUMS 到本仓库 Releases；同版本重建更新 Release 附件，不删除 Release 或标签。
 
 ## GitHub 配置
@@ -26,9 +26,9 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 
 ## 修改范围
 
-`build_targets.py` 修改客户端的最终 `isPremium` 判断；`brand_android.py` 设置名称、包名、图标角标和 ABI 版本号。
+`build_targets.py` 修改客户端的最终 `isPremium` 判断；`brand_android.py` 设置 Android 名称、包名、图标角标和 ABI 版本号；`brand_browser.py` 设置扩展名称、Firefox 独立 ID 和图标角标。
 不更改加密、登录、同步或服务端权限；不授予 Bitwarden 官方云服务订阅权益。
-每次发布都提供修改后的对应源码包。浏览器和桌面构建代码作为上游历史保留，自动流水线不运行它们。
+每次发布都提供修改后的对应源码包。浏览器扩展不连接商店更新服务：Chromium 通过“加载已解压的扩展”使用，Firefox 在 `about:debugging` 临时加载。桌面构建代码作为上游历史保留，自动流水线不运行它。
 
 ## 手动运行
 
@@ -45,8 +45,10 @@ Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径
 
 GitHub Actions 受私有仓库可用资源限制时，ARM（159）承担权威定时构建：每天北京时间 00、06、12、18 时的 17 分检查上游稳定版，另加最多 10 分钟随机延迟。
 构建源码快照位于 `/srv/bitwarden-patch-build/source`，Gradle、Android SDK 和官方 Bitwarden SDK 缓存位于同级目录；签名文件与密码仅保存在 `/etc/bitwarden-patch-build/`。
+浏览器扩展使用项目独立的 Node.js 24 LTS：`/srv/bitwarden-patch-build/toolchains/node`；npm 缓存位于 `/srv/bitwarden-patch-build/cache/npm`，不替换系统 Node。
 `bitwarden-patch-build.service` 使用 4 小时上限、构建锁和 18 GiB 内存上限，失败不会覆盖上一版站点。
-ARM 成功构建后依次验证 APK 身份、ABI、ZIP 完整性与证书，检查对应源码补丁，生成并验签 F-Droid 索引，再发布并回读正式下载哈希。
+ARM 成功构建后依次验证 APK 身份、ABI、ZIP 完整性与证书，验证浏览器 manifest、Firefox ID、ZIP 和对应源码补丁，生成并验签 F-Droid 索引，再发布并回读全部正式下载哈希。
+手动只构建浏览器时可执行 `sudo /usr/local/libexec/bitwarden-patch-build-run --target browser`；默认不带参数会依次检查 Android 和浏览器扩展。
 修改页面或 F-Droid 元数据后，可运行 `sudo /usr/local/libexec/bitwarden-patch-build-run --site-only` 重新生成并发布当前已验签产物，无需重新编译 APK。
 
 ## 本地 Windows 构建

@@ -1,20 +1,95 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bitwarden Patch · Android</title>
+<title>Bitwarden Patch · Android + 浏览器扩展</title>
 <style>
-:root{font:16px/1.7 system-ui;color-scheme:light dark;background:#10222b;color:#e4f0f2}body{max-width:850px;margin:60px auto;padding:24px}a{color:#70dfce}h1{font-size:42px;line-height:1.2}section{background:#19323d;border:1px solid #37525b;border-radius:18px;padding:24px;margin:24px 0}.button{display:inline-block;background:#70dfce;color:#10222b;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none}code{overflow-wrap:anywhere}small{color:#aec3cb}li{margin:12px 0}
+:root{font:16px/1.7 system-ui;color-scheme:light dark;background:#10222b;color:#e4f0f2}body{max-width:900px;margin:60px auto;padding:24px}a{color:#70dfce}h1{font-size:42px;line-height:1.2}section{background:#19323d;border:1px solid #37525b;border-radius:18px;padding:24px;margin:24px 0}.buttons{display:flex;flex-wrap:wrap;gap:12px}.button{display:inline-block;background:#70dfce;color:#10222b;padding:10px 22px;border-radius:10px;font-weight:700;text-decoration:none}.secondary{background:transparent;border:1px solid #70dfce;color:#70dfce}code{overflow-wrap:anywhere}small,.note{color:#aec3cb}li{margin:10px 0}
 </style>
-<header><small>FanCloudServer / Android arm64-v8a</small><h1>Bitwarden Patch</h1><p>个人维护的 Android 修改版。基于 Bitwarden 官方源码，使用独立签名，与官方应用并存。</p></header>
-<section><h2>下载 APK</h2><div id="downloads">正在读取版本信息…</div><p><a id="source" hidden>下载对应的修改源码</a></p></section>
-<section><h2>通过 F-Droid 更新</h2><p>在手机的 F-Droid 客户端中打开「设置 → 软件源 → 添加软件源」，粘贴下面的完整地址。</p><p><a id="fdroid" href="#">正在生成仓库地址…</a></p><p><code id="address"></code></p><p><small>签名证书 SHA-256</small><br><code id="fingerprint"></code></p></section>
-<section><h2>版本记录</h2><ul id="history"></ul></section>
-<footer><p>仅修改客户端 Premium 判断、应用名称、包名与标识，不授予官方云服务订阅权益。</p><p>对应源码可从上方版本信息下载 · <a href="https://github.com/mkalmousli/BitwardenPatched">构建工具上游</a> · <a href="https://github.com/bitwarden/android">Bitwarden Android</a> · GPL-3.0</p></footer>
+<header><small>FanCloudServer / Android + Chromium / Firefox</small><h1>Bitwarden Patch</h1><p>个人维护的 Bitwarden 修改版。基于官方开源客户端，保留上游许可与源码归属。</p></header>
+<section><h2>Android APK</h2><div id="downloads">正在读取版本信息…</div><p><a id="source" hidden class="button secondary">下载对应的修改源码</a></p></section>
+<section><h2>浏览器扩展</h2><div id="browser-downloads" class="buttons">正在读取版本信息…</div><p id="browser-source-line" hidden><a id="browser-source" class="button secondary">下载对应的修改源码</a></p>
+<p class="note">Chromium 版：解压 ZIP，在 Chrome、Edge 或 Brave 扩展页开启开发者模式并选择“加载已解压的扩展”。Firefox 版：在 <code>about:debugging</code> 临时加载 ZIP 中的 <code>manifest.json</code>。未上架商店且未签名，Firefox 重启后可能消失，扩展也不会自动更新。</p></section>
+<section><h2>通过 F-Droid 更新 Android</h2><p>在 F-Droid 客户端打开“设置 → 软件源 → 添加软件源”，粘贴下面的完整地址。</p><p><a id="fdroid" href="#">正在生成仓库地址…</a></p><p><code id="address"></code></p><p><small>签名证书 SHA-256</small><br><code id="fingerprint"></code></p></section>
+<section><h2>版本记录</h2><p>Android</p><ul id="android-history"></ul><p>浏览器扩展</p><ul id="browser-history"></ul></section>
+<footer><p>仅修改客户端 Premium 判断、名称、包名与标识，不授予官方云服务订阅权益。修改版与 Bitwarden Inc. 无隶属关系。</p><p><a href="https://github.com/FanCloudServer/BitwardenPatch">BitwardenPatch</a> · <a href="https://github.com/bitwarden/android">Bitwarden Android</a> · <a href="https://github.com/bitwarden/clients">Bitwarden Clients</a> · GPL-3.0</p></footer>
 <script type="module">
+const versionData = await fetch('data/versions.json').then(response => {
+  if (!response.ok) throw new Error('versions.json');
+  return response.json();
+});
+
+function link(className, href, text) {
+  const anchor = document.createElement('a');
+  anchor.className = className;
+  anchor.href = href;
+  anchor.textContent = text;
+  return anchor;
+}
+
+const android = versionData.android?.[0];
+const apk = android?.assets.find(asset => asset.name.endsWith('-arm64-v8a.apk'));
+const downloads = document.querySelector('#downloads');
+downloads.replaceChildren();
+if (apk) {
+  downloads.append(link('button', new URL(apk.name, new URL('repo/', location.href)),
+    `下载 ${android.tag} · arm64-v8a`));
+  const checksum = document.createElement('p');
+  checksum.textContent = `SHA-256: ${apk.sha256}`;
+  downloads.append(checksum);
+  const androidSource = android.assets.find(asset => asset.name.endsWith('-source.tar.gz'));
+  if (androidSource) {
+    const source = document.querySelector('#source');
+    source.href = new URL(androidSource.name, new URL('source/', location.href));
+    source.textContent = `下载 ${android.tag} 对应的修改源码`;
+    source.hidden = false;
+  }
+} else {
+  downloads.textContent = 'Android 首个版本尚在构建，请稍后刷新。';
+}
+
+const browser = versionData.browser?.[0];
+const browserDownloads = document.querySelector('#browser-downloads');
+browserDownloads.replaceChildren();
+if (browser) {
+  const chrome = browser.assets.find(asset => asset.name.endsWith('-dist-chrome.zip'));
+  const firefox = browser.assets.find(asset => asset.name.endsWith('-dist-firefox.zip'));
+  if (chrome) browserDownloads.append(link('button',
+    new URL(chrome.name, new URL('browser/', location.href)),
+    `Chrome / Edge / Brave · ${browser.tag}`));
+  if (firefox) browserDownloads.append(link('button secondary',
+    new URL(firefox.name, new URL('browser/', location.href)),
+    `Firefox ZIP · ${browser.tag}`));
+  const browserSource = browser.assets.find(asset => asset.name.endsWith('-source.tar.gz'));
+  if (browserSource) {
+    const source = document.querySelector('#browser-source');
+    source.href = new URL(browserSource.name, new URL('source/', location.href));
+    source.textContent = `下载 ${browser.tag} 对应的修改源码`;
+    document.querySelector('#browser-source-line').hidden = false;
+  }
+} else {
+  browserDownloads.textContent = '浏览器扩展尚在构建，请稍后刷新。';
+}
+
+function history(target, element) {
+  for (const entry of versionData[target] || []) {
+    const item = document.createElement('li');
+    item.textContent = `${entry.tag} · ${new Date(entry.built).toLocaleString('zh-CN')}`;
+    document.querySelector(element).append(item);
+  }
+}
+history('android', '#android-history');
+history('browser', '#browser-history');
+
 try {
- const [config,versions]=await Promise.all([fetch('repository.json').then(r=>{if(!r.ok)throw Error();return r.json()}),fetch('data/versions.json').then(r=>{if(!r.ok)throw Error();return r.json()})]);
- document.querySelector('#fdroid').href=config.url;document.querySelector('#fdroid').textContent='添加 F-Droid 软件源';document.querySelector('#address').textContent=config.url;document.querySelector('#fingerprint').textContent=config.fingerprint;
- const entries=versions.android||[];const latest=entries[0];const apk=latest?.assets.find(a=>a.name.endsWith('-arm64-v8a.apk'));const downloads=document.querySelector('#downloads');downloads.replaceChildren();
- if(apk){const a=document.createElement('a');a.className='button';a.href=new URL(apk.name, new URL('repo/',location.href));a.textContent='下载 '+latest.tag+' · arm64-v8a';downloads.append(a);const p=document.createElement('p');p.textContent='SHA-256: '+apk.sha256;downloads.append(p);const source=latest.assets.find(a=>a.name.endsWith('-source.tar.gz'));if(source){const sourceLink=document.querySelector('#source');sourceLink.href=new URL(source.name,new URL('source/',location.href));sourceLink.textContent='下载 '+latest.tag+' 对应的修改源码';sourceLink.hidden=false}}else{downloads.textContent='首个版本尚在构建，请稍后刷新。'}
- for(const entry of entries){const li=document.createElement('li');li.textContent=entry.tag+' · '+new Date(entry.built).toLocaleString('zh-CN');document.querySelector('#history').append(li)}
-} catch {document.querySelector('#downloads').textContent='暂时无法读取版本信息，请稍后刷新。'}
+  const config = await fetch('repository.json').then(response => {
+    if (!response.ok) throw new Error('repository.json');
+    return response.json();
+  });
+  const fdroid = document.querySelector('#fdroid');
+  fdroid.href = config.url;
+  fdroid.textContent = '添加 F-Droid 软件源';
+  document.querySelector('#address').textContent = config.url;
+  document.querySelector('#fingerprint').textContent = config.fingerprint;
+} catch {
+  document.querySelector('#fdroid').textContent = '暂时无法读取 F-Droid 软件源';
+}
 </script></html>

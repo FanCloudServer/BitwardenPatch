@@ -13,6 +13,7 @@ PATCH_FILES = (
     "build_targets.py",
     "build_utils.py",
     "brand.py",
+    "brand_browser.py",
     "brand_android.py",
     "brand_about.py",
     "brand_images.py",

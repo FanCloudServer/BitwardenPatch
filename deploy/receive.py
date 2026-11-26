@@ -14,7 +14,9 @@ def validate_archive(archive):
         path = pathlib.PurePosixPath(item.name)
         if path.is_absolute() or any(part.startswith(".") for part in path.parts):
             raise ValueError("Unsafe archive path")
-        if not path.parts or path.parts[0] not in {"index.html", "repository.json", "repo", "data", "source"}:
+        if not path.parts or path.parts[0] not in {
+            "index.html", "repository.json", "repo", "browser", "data", "source"
+        }:
             raise ValueError("Unexpected repository file")
         if not (item.isfile() or item.isdir()):
             raise ValueError("Links and special files are forbidden")
@@ -28,32 +30,32 @@ def validate_site(stage):
             or not (stage / "repo/index-v1.jar").is_file()
             or not (stage / "source").is_dir()):
         raise ValueError("Missing page, signed F-Droid index, or corresponding source")
-    versions = json.loads((stage / "data/versions.json").read_text())["android"]
-    if not versions:
+    versions = json.loads((stage / "data/versions.json").read_text())
+    if not versions.get("android"):
         raise ValueError("No Android versions in build manifest")
-    assets = {asset["name"]: asset for asset in versions[0]["assets"]}
-    apks = list((stage / "repo").glob("*.apk"))
-    if not apks:
-        raise ValueError("No APKs to publish")
-    for apk in apks:
-        asset = assets.get(apk.name)
-        if not asset or apk.stat().st_size != asset["size"]:
-            raise ValueError("APK missing from build manifest")
-        with apk.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != asset["sha256"]:
-            raise ValueError("APK checksum mismatch")
-    sources = list((stage / "source").glob("*.tar.gz"))
-    if len(sources) != 1:
-        raise ValueError("Expected one corresponding source archive")
-    source = sources[0]
-    asset = assets.get(source.name)
-    if not asset or source.stat().st_size != asset["size"]:
-        raise ValueError("Source archive missing from build manifest")
-    with source.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-    if digest != asset["sha256"]:
-        raise ValueError("Source archive checksum mismatch")
+    for target in ("android", "browser"):
+        entries = versions.get(target) or []
+        if not entries:
+            continue
+        for asset in entries[0]["assets"]:
+            name = asset["name"]
+            if not name.endswith((".apk", ".zip", "-source.tar.gz")):
+                continue
+            directory = ("repo" if name.endswith(".apk")
+                         else "browser" if name.endswith(".zip") else "source")
+            path = stage / directory / name
+            if not path.is_file() or path.stat().st_size != asset["size"]:
+                raise ValueError(f"{target} artifact missing from build manifest")
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            if digest != asset["sha256"]:
+                label = "Source archive" if name.endswith("-source.tar.gz") else f"{target} artifact"
+                raise ValueError(f"{label} checksum mismatch")
+    browser_entries = versions.get("browser") or []
+    if browser_entries:
+        zips = [asset for asset in browser_entries[0]["assets"] if asset["name"].endswith(".zip")]
+        if len(zips) != 2:
+            raise ValueError("Expected Chrome and Firefox browser packages")
 
 def main():
     import fcntl

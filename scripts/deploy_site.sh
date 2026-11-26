@@ -4,6 +4,9 @@ set -euo pipefail
 site=work/site
 test -s "$site/repo/index-v1.jar"
 items=(index.html repository.json data repo)
+if [[ -d "$site/browser" ]]; then
+  items+=(browser)
+fi
 if [[ -d "$site/source" ]]; then
   items+=(source)
 fi

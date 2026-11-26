@@ -37,12 +37,17 @@ class DeploymentTests(unittest.TestCase):
             "fingerprint": receiver.FINGERPRINT,
         }))
         (stage / "repo/test.apk").write_bytes(b"apk")
-        (stage / "data/versions.json").write_text(json.dumps({"android": [{"assets": [{
-            "name": "test.apk", "size": 3, "sha256": hashlib.sha256(b"apk").hexdigest()
-        }, {
-            "name": "test-source.tar.gz", "size": 6,
-            "sha256": hashlib.sha256(b"source").hexdigest(),
-        }]}]}))
+        (stage / "data/versions.json").write_text(json.dumps({
+            "generated": "2026-11-26T00:00:00Z",
+            "repo": "FanCloudServer/BitwardenPatch",
+            "android": [{"assets": [{
+                "name": "test.apk", "size": 3, "sha256": hashlib.sha256(b"apk").hexdigest()
+            }, {
+                "name": "test-source.tar.gz", "size": 6,
+                "sha256": hashlib.sha256(b"source").hexdigest(),
+            }]}],
+            "browser": [],
+        }))
         return stage
 
     def test_manifest_integrity_and_repository_identity(self):

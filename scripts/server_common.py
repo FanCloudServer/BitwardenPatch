@@ -28,20 +28,30 @@ def run(command, *, cwd=ROOT, capture=False):
 
 def load_state(path):
     if not path.exists():
-        return {"android": []}
+        return {"android": [], "browser": [], "desktop": []}
     with path.open(encoding="utf-8") as stream:
         return json.load(stream)
 
 
-def matching_entry(state, tag, patch_hash):
+def matching_entry(state, target, tag, patch_hash):
     return next(
         (
             entry
-            for entry in state.get("android", [])
+            for entry in state.get(target, [])
             if entry.get("tag") == tag and entry.get("patches") == patch_hash
         ),
         None,
     )
+
+
+def asset_directory(name):
+    if name.endswith(".apk"):
+        return "repo"
+    if name.endswith(".zip"):
+        return "browser"
+    if name.endswith("-source.tar.gz"):
+        return "source"
+    raise SystemExit(f"Unsupported published asset: {name}")
 
 
 def is_published(entry, published_root):
@@ -49,9 +59,7 @@ def is_published(entry, published_root):
         return False
     for asset in entry.get("assets", []):
         name = asset["name"]
-        if not name.endswith((".apk", "-source.tar.gz")):
-            continue
-        directory = "repo" if name.endswith(".apk") else "source"
+        directory = asset_directory(name)
         path = published_root / directory / name
         if not path.is_file() or path.stat().st_size != asset["size"] or digest(path) != asset["sha256"]:
             return False
