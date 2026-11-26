@@ -11,7 +11,7 @@ FanCloudServer 个人维护的 Android arm64-v8a 与浏览器扩展构建站点�
 - 独立应用 ID `com.fan.bitwarden.patched`，可以和官方版并存。
 - 构建前核对签名证书指纹；签名失败不会生成可发布版本。
 - ARM 将 APK、浏览器 ZIP、各自的修改后源码、签名索引和网站发布到 `https://app.12200728.xyz/bitwarden/`。
-- GitHub Actions 手动备用构建会发布 APK、对应源码和完整 SHA256SUMS 到本仓库 Releases；同版本重建更新 Release 附件，不删除 Release 或标签。
+- GitHub Actions 分别提供 Android 和浏览器手动备用构建，将 APK 或两个浏览器 ZIP、对应源码和 SHA256SUMS 发布到本仓库 Releases；同版本重建更新 Release 附件，不删除 Release 或标签。
 
 ## GitHub 配置
 
@@ -33,6 +33,7 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 ## 手动运行
 
 在 Actions 中选择 **Android build and publish → Run workflow**；只在确需重建同一版本时勾选 `force`。
+浏览器选择 **Browser build and publish → Run workflow**，会构建 Chromium Manifest V3、Firefox ZIP 和修改后源码，验证 manifest、ZIP、补丁与 SHA-256 后发布 Release，并保留 Android 更新源发布到 ARM 站点。
 所有版本必须保留同一份签名密钥，手机才能覆盖更新。
 
 ## ARM 构建与部署
@@ -40,7 +41,7 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 正式站点：`https://app.12200728.xyz/bitwarden/`；F-Droid 仓库为同路径下的 `repo`。
 `DEPLOY_SSH_KEY` 是独立部署账号的密钥，只允许执行接收脚本，不允许交互式 shell 或端口转发。
 `deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引、APK 和对应源码，不上传 `.git` 或签名配置。
-GitHub Android 发布会从正式站点保留已发布的浏览器扩展及对应源码，逐个核对大小和 SHA-256；部署归档将 F-Droid 链接转换为普通文件，发布后回读版本清单。
+GitHub 单目标发布通过 `scripts/preserve_site.py` 从正式站点保留另一目标的产物及源码，逐个核对大小和 SHA-256；部署归档将 F-Droid 链接转换为普通文件，发布后回读版本清单。Android 和浏览器工作流共用发布锁。
 服务器接收程序校验归档路径、仓库身份、APK 和对应源码的 SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
 Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。
 

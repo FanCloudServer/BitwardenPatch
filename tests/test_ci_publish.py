@@ -2,7 +2,7 @@ import hashlib, importlib.util, io, json, pathlib, subprocess, sys, tarfile, tem
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('preserve_browser', ROOT / 'scripts/preserve_browser.py')
+spec = importlib.util.spec_from_file_location('preserve_browser', ROOT / 'scripts/preserve_site.py')
 preserve_browser = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(preserve_browser)
 spec = importlib.util.spec_from_file_location('receiver', ROOT / 'deploy/receive.py')
@@ -52,6 +52,24 @@ class CiPublishTests(unittest.TestCase):
                 self.assertTrue(all(item.isfile() or item.isdir() for item in members))
                 self.assertEqual(payload.extractfile('repo/index.jar').read(), b'signed')
                 self.assertEqual(payload.extractfile('repo/latest.jar').read(), b'signed')
+
+    def test_browser_publish_preserves_verified_android(self):
+        name = 'bitwarden-patched-android-v1-arm64-v8a.apk'
+        asset = {'name': name, 'size': 3, 'sha256': hashlib.sha256(b'apk').hexdigest()}
+        published = {'repo': 'FanCloudServer/BitwardenPatch', 'android': [{'tag': 'v1', 'assets': [asset]}]}
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            state_file = root / 'state.json'
+            browser = [{'tag': 'browser-v2'}]
+            state_file.write_text(json.dumps({'android': [], 'browser': browser}))
+            responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'apk')]
+            with patch.object(preserve_browser.urllib.request, 'urlopen', side_effect=responses) as fetch:
+                preserve_browser.preserve('https://example.com/bitwarden', root / 'out', state_file, 'android')
+            self.assertEqual(fetch.call_args.args[0], 'https://example.com/bitwarden/repo/' + name)
+            result = json.loads(state_file.read_text())
+            self.assertEqual(result['browser'], browser)
+            self.assertEqual(result['android'], published['android'])
+            self.assertEqual((root / 'out' / name).read_bytes(), b'apk')
 
 
 if __name__ == '__main__':

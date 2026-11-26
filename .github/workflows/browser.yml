@@ -1,0 +1,79 @@
+name: Browser build and publish
+on:
+  workflow_dispatch:
+    inputs:
+      force: {description: Rebuild current upstream version, type: boolean, default: false}
+concurrency: {group: android-release, cancel-in-progress: false}
+permissions: {contents: write}
+defaults: {run: {shell: bash}}
+env:
+  PYTHONUNBUFFERED: "1"
+  FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
+  BUILD_TARGET: browser
+  GH_TOKEN: ${{ github.token }}
+  GITHUB_TOKEN: ${{ github.token }}
+  SITE_URL: ${{ vars.SITE_URL }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {tags: "${{ steps.p.outputs.tags }}", any: "${{ steps.p.outputs.any }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 plan.py
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: {NANO_SOURCE: "1", NODE_OPTIONS: "--max-old-space-size=6144"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: pip install -q Pillow==13.0.0
+      - name: Build Chromium and Firefox ZIPs with corresponding source
+        run: python3 nano.py build browser '${{ fromJSON(needs.plan.outputs.tags).browser.tag }}'
+      - name: Verify browser packages and source patches
+        run: python3 scripts/verify_browser.py '${{ fromJSON(needs.plan.outputs.tags).browser.tag }}'
+      - uses: actions/upload-artifact@v4
+        with: {name: browser-extensions, path: out/, if-no-files-found: error, retention-days: 7}
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: browser-extensions, path: out}
+      - name: Publish verified browser artifacts
+        run: cd out && sha256sum --check SHA256SUMS
+      - name: Upload browser Release and record state
+        env:
+          RELEASE_TAG: ${{ fromJSON(needs.plan.outputs.tags).browser.tag }}
+          PATCH_HASH: ${{ fromJSON(needs.plan.outputs.tags).browser.ph }}
+        run: |
+          python3 release.py browser "$RELEASE_TAG" "$PATCH_HASH" > notes.md
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" out/* --clobber
+            gh release edit "$RELEASE_TAG" --notes-file notes.md
+          else
+            gh release create "$RELEASE_TAG" out/* --title "Bitwarden Patched Browser $RELEASE_TAG" --notes-file notes.md --latest=false
+          fi
+          bash scripts/record_state.sh browser "$RELEASE_TAG" "$PATCH_HASH"
+      - name: Restore signing identity for the retained Android F-Droid repository
+        if: vars.SITE_URL != ''
+        env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
+        run: |
+          pip install -q fdroidserver pillow
+          python3 scripts/restore_signing.py
+      - name: Preserve Android and render the mixed website
+        if: vars.SITE_URL != ''
+        run: |
+          python3 scripts/preserve_site.py android
+          python3 sitegen.py
+      - name: Deploy to ARM static website
+        if: vars.SITE_URL != ''
+        env: {DEPLOY_SSH_KEY: "${{ secrets.DEPLOY_SSH_KEY }}"}
+        run: bash scripts/deploy_site.sh
