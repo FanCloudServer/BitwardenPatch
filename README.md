@@ -6,7 +6,7 @@ FanCloudServer 个人维护的 Android arm64-v8a 与浏览器扩展构建站点�
 ## 构建策略
 
 - ARM（159）作为权威构建主机，每 6 小时检查 Bitwarden Android 与浏览器扩展最新稳定 Release；Android 仅构建 arm64-v8a，浏览器生成 Chromium 和 Firefox ZIP。
-- GitHub Actions 保留为手动备用入口，不再按计划或普通推送自动运行。
+- GitHub Actions 所有工作流仅允许手动触发（workflow_dispatch）；检查、打包和站点刷新均不响应推送、PR 或定时事件。
 - 保留上游动态源码定位；匹配失败立即停止，不发布失败构建。
 - 独立应用 ID `com.fan.bitwarden.patched`，可以和官方版并存。
 - 构建前核对签名证书指纹；签名失败不会生成可发布版本。
@@ -34,6 +34,7 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 
 在 Actions 中选择 **Android build and publish → Run workflow**；只在确需重建同一版本时勾选 `force`。
 浏览器选择 **Browser build and publish → Run workflow**，会构建 Chromium Manifest V3、Firefox ZIP 和修改后源码，验证 manifest、ZIP、补丁与 SHA-256 后发布 Release，并保留 Android 更新源发布到 ARM 站点。
+需要单独检查代码时，可手动运行 **checks → Run workflow**；普通提交和 PR 不会自动运行检查。
 所有版本必须保留同一份签名密钥，手机才能覆盖更新。
 
 ## ARM 构建与部署
