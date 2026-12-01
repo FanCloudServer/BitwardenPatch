@@ -19,6 +19,7 @@ env:
   BUILD_MACOS_ARM64: ${{ github.event.inputs.mac_arm64 }}
   BUILD_WINDOWS_X64: ${{ github.event.inputs.win_x64 }}
   BUILD_LINUX_X64: ${{ github.event.inputs.linux_x64 }}
+  MACOSX_DEPLOYMENT_TARGET: "13.0"
   BUILD_TARGET: desktop
   GH_TOKEN: ${{ github.token }}
   GITHUB_TOKEN: ${{ github.token }}
