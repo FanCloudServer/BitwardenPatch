@@ -28,7 +28,6 @@ MATRIX = {  # target: [(job id, runner, extra matrix keys)]
     "desktop": [
         ("windows-x64", "windows-latest", {}),
         ("macos-arm64", "macos-latest", {}),
-        ("macos-x64", "macos-13", {}),
     ],
 }
 
