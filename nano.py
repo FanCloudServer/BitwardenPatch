@@ -52,7 +52,7 @@ def build(target, tag=None):
 def collect(target, tag, src, artifacts):
     os.makedirs(f"{HERE}/out", exist_ok=True)
     label = os.environ.get("NANO_PLATFORM", "")  # desktop: file names do not always carry the OS and arch
-    prefix = tag if target == "browser" else f"{target}-{tag}"
+    prefix = tag if target in ("browser", "desktop") else f"{target}-{tag}"
     for pattern in artifacts_glob(artifacts):
         for f in glob.glob(f"{src}/{pattern}", recursive=True):
             name = re.sub(r"[ _]+", "-", os.path.basename(f)).replace("Bitwarden-Patched", "bitwarden-patched")
@@ -63,11 +63,12 @@ def collect(target, tag, src, artifacts):
         return
     # Corresponding source: the upstream tree with our patches applied (tracked files only, so no tokens or build output).
     files = sp.run(["git", "ls-files", "-z"], cwd=src, capture_output=True, check=True).stdout
+    arc_folder = f"bitwarden-patched-{tag}" if target in ("browser", "desktop") else f"bitwarden-patched-{target}-{tag}"
     with tarfile.open(f"{HERE}/out/bitwarden-patched-{prefix}-source.tar.gz", "w:gz") as archive:
         for raw in files.split(b"\0"):
             if raw:
                 name = raw.decode("utf-8")
-                archive.add(f"{src}/{name}", arcname=f"bitwarden-patched-{target}-{tag}/{name}", recursive=False)
+                archive.add(f"{src}/{name}", arcname=f"{arc_folder}/{name}", recursive=False)
 
 
 
