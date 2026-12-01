@@ -45,7 +45,7 @@
   "desktop": [
     {
       "tag": "desktop-v2026.11.0",
-      "built": "2026-12-01T09:33:32Z",
+      "built": "2026-12-01T10:09:36Z",
       "patches": "f797c20",
       "assets": [
         {
@@ -62,6 +62,16 @@
           "name": "bitwarden-patched-desktop-v2026.11.0-source.tar.gz",
           "size": 55554272,
           "sha256": "74004d300f78b598356319f6e9b1fd06abc2a4cc3671928790f19459287237b5"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.0-windows-x64-Portable-2026.11.0.exe",
+          "size": 120950670,
+          "sha256": "078832963c55e029ee0786f04c8ec5be79dce6d132d3e6f863895b5766e22cab"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.0-windows-x64-Setup-2026.11.0.exe",
+          "size": 140096692,
+          "sha256": "f2622831d625aab275f61d12e1370edbc721277e7d642cb25e3b606c70047d05"
         }
       ]
     }
