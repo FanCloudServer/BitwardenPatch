@@ -2,9 +2,12 @@ name: Desktop build and publish
 on:
   workflow_dispatch:
     inputs:
-      platform: {description: Target platform (all, windows, macos), default: all, type: choice, options: [all, windows, macos]}
-      force: {description: Rebuild current upstream version, type: boolean, default: false}
-      tag: {description: Upstream desktop tag (empty for latest), type: string, default: ''}
+      mac_x64: {description: 'macOS Intel (x64)', default: true, type: boolean}
+      mac_arm64: {description: 'macOS Apple Silicon (arm64)', default: true, type: boolean}
+      win_x64: {description: 'Windows (x64)', default: true, type: boolean}
+      linux_x64: {description: 'Linux (x64)', default: false, type: boolean}
+      force: {description: Rebuild current upstream version, default: false, type: boolean}
+      tag: {description: Upstream desktop tag (empty for latest), default: '', type: string}
 concurrency: {group: desktop-release, cancel-in-progress: false}
 permissions: {contents: write}
 defaults: {run: {shell: bash}}
@@ -12,7 +15,10 @@ env:
   PYTHONUNBUFFERED: "1"
   FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
   OVERRIDE_TAG: ${{ github.event.inputs.tag || '' }}
-  DESKTOP_PLATFORM: ${{ github.event.inputs.platform || 'all' }}
+  BUILD_MACOS_X64: ${{ github.event.inputs.mac_x64 }}
+  BUILD_MACOS_ARM64: ${{ github.event.inputs.mac_arm64 }}
+  BUILD_WINDOWS_X64: ${{ github.event.inputs.win_x64 }}
+  BUILD_LINUX_X64: ${{ github.event.inputs.linux_x64 }}
   BUILD_TARGET: desktop
   GH_TOKEN: ${{ github.token }}
   GITHUB_TOKEN: ${{ github.token }}

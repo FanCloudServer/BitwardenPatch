@@ -29,6 +29,7 @@ MATRIX = {  # target: [(job id, runner, extra matrix keys)]
         ("windows-x64", "windows-latest", {}),
         ("macos-arm64", "macos-latest", {}),
         ("macos-x64", "macos-15-intel", {}),
+        ("linux-x64", UBU, {}),
     ],
 }
 
@@ -65,10 +66,8 @@ def main():
         has_source = False
         for id_, runner, extra in jobs:
             if target == "desktop":
-                platform_filter = os.environ.get("DESKTOP_PLATFORM", "all")
-                if platform_filter == "windows" and not id_.startswith("windows"):
-                    continue
-                if platform_filter == "macos" and not id_.startswith("macos"):
+                val = os.environ.get(f"BUILD_{id_.upper().replace('-', '_')}")
+                if val is not None and val.lower() not in ("true", "1", "yes"):
                     continue
             source_flag = "1" if not has_source else "0"
             has_source = True

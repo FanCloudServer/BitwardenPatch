@@ -32,7 +32,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(result['any'], '1')
 
     def test_desktop_workflow_plans_windows_and_macos(self):
-        result, calls = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true'})
+        result, calls = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true', 'BUILD_LINUX_X64': 'false'})
         self.assertEqual([call.args for call in calls], [('desktop',)])
         self.assertEqual(list(json.loads(result['tags'])), ['desktop'])
         matrix = json.loads(result['matrix'])['include']
@@ -42,15 +42,24 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(result['any'], '1')
 
     def test_desktop_workflow_filters_platform(self):
-        result_win, _ = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true', 'DESKTOP_PLATFORM': 'windows'})
+        result_win, _ = self.planned({
+            'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true',
+            'BUILD_WINDOWS_X64': 'true', 'BUILD_MACOS_ARM64': 'false',
+            'BUILD_MACOS_X64': 'false', 'BUILD_LINUX_X64': 'false'
+        })
         matrix_win = json.loads(result_win['matrix'])['include']
         self.assertEqual([item['platform'] for item in matrix_win], ['windows-x64'])
         self.assertEqual(matrix_win[0]['source'], '1')
 
-        result_mac, _ = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true', 'DESKTOP_PLATFORM': 'macos'})
-        matrix_mac = json.loads(result_mac['matrix'])['include']
-        self.assertEqual([item['platform'] for item in matrix_mac], ['macos-arm64', 'macos-x64'])
-        self.assertEqual([item['source'] for item in matrix_mac], ['1', '0'])
+        result_mac_intel, _ = self.planned({
+            'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true',
+            'BUILD_WINDOWS_X64': 'false', 'BUILD_MACOS_ARM64': 'false',
+            'BUILD_MACOS_X64': 'true', 'BUILD_LINUX_X64': 'false'
+        })
+        matrix_mac_intel = json.loads(result_mac_intel['matrix'])['include']
+        self.assertEqual([item['platform'] for item in matrix_mac_intel], ['macos-x64'])
+        self.assertEqual(matrix_mac_intel[0]['os'], 'macos-15-intel')
+        self.assertEqual(matrix_mac_intel[0]['source'], '1')
 
 
 if __name__ == '__main__':
