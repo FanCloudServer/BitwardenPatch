@@ -42,5 +42,28 @@
       ]
     }
   ],
-  "desktop": []
+  "desktop": [
+    {
+      "tag": "desktop-v2026.11.0",
+      "built": "2026-12-01T09:33:32Z",
+      "patches": "f797c20",
+      "assets": [
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.0-macos-x64-2026.11.0-mac.zip",
+          "size": 161199306,
+          "sha256": "50a50dfa1411c13c6b408888b3f134ffb30717279f00584d721432f8f90f2474"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.0-macos-x64-2026.11.0.dmg",
+          "size": 167703225,
+          "sha256": "84a55467f96cb5688c6b23553e580562231c9292354ff0ed6f278e4c80b397e8"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.0-source.tar.gz",
+          "size": 55554272,
+          "sha256": "74004d300f78b598356319f6e9b1fd06abc2a4cc3671928790f19459287237b5"
+        }
+      ]
+    }
+  ]
 }
