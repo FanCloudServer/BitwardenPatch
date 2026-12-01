@@ -6,31 +6,16 @@ import nano
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PATCH_FILES = (
-    "nano.py",
-    "android_version.py",
-    "sdk_cache.py",
-    "signing.py",
-    "build_targets.py",
-    "build_utils.py",
-    "brand.py",
-    "brand_browser.py",
-    "brand_android.py",
-    "brand_about.py",
-    "brand_images.py",
-    "ext.py",
-    "release.py",
-    "fingerprint.txt",
+    "nano.py", "android_version.py", "sdk_cache.py", "signing.py", "build_targets.py",
+    "build_utils.py", "brand.py", "brand_browser.py", "brand_android.py", "brand_about.py",
+    "brand_images.py", "ext.py", "release.py", "fingerprint.txt",
 )
 UBU = "ubuntu-latest"
 MATRIX = {  # target: [(job id, runner, extra matrix keys)]
     "android": [("arm64-v8a", UBU, {"abi": "arm64-v8a"})],
     "browser": [("browser", UBU, {})],
-    "desktop": [
-        ("windows-x64", "windows-latest", {}),
-        ("macos-arm64", "macos-latest", {}),
-        ("macos-x64", "macos-15-intel", {}),
-        ("linux-x64", UBU, {}),
-    ],
+    "desktop": [("windows-x64", "windows-latest", {}), ("macos-arm64", "macos-latest", {}),
+                ("macos-x64", "macos-15-intel", {}), ("linux-x64", UBU, {})],
 }
 
 
@@ -54,21 +39,37 @@ def main():
         if target != requested:
             continue
         tag = os.environ.get("OVERRIDE_TAG") or nano.latest(target)
-        body = sp.run(
-            ["gh", "release", "view", tag, "--json", "body", "--jq", ".body"],
+        info = sp.run(
+            ["gh", "release", "view", tag, "--json", "assets,body"],
             capture_output=True,
             text=True,
         ).stdout
-        if f"patches {ph}" in body and os.environ.get("FORCE_BUILD") != "true":
+        try:
+            rel = json.loads(info)
+            body, assets = rel.get("body", ""), [a.get("name", "") for a in rel.get("assets", [])]
+        except Exception:
+            body, assets = info, []
+        has_patch = f"patches {ph}" in body
+        force = os.environ.get("FORCE_BUILD") == "true"
+        if target != "desktop" and has_patch and not force:
             print(f"{target} {tag}: already built")
             continue
-        tags[target] = {"tag": tag, "ph": ph}
-        has_source = False
+        filtered = []
         for id_, runner, extra in jobs:
             if target == "desktop":
                 val = os.environ.get(f"BUILD_{id_.upper().replace('-', '_')}")
                 if val is not None and val.lower() not in ("true", "1", "yes"):
                     continue
+                if has_patch and not force and any(id_ in name for name in assets):
+                    print(f"{target} {id_} {tag}: already built")
+                    continue
+            filtered.append((id_, runner, extra))
+        if not filtered:
+            print(f"{target} {tag}: all requested platforms built")
+            continue
+        tags[target] = {"tag": tag, "ph": ph}
+        has_source = any("source.tar.gz" in name for name in assets) and not force
+        for id_, runner, extra in filtered:
             source_flag = "1" if not has_source else "0"
             has_source = True
             include.append({

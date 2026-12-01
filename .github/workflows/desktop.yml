@@ -69,7 +69,8 @@ jobs:
           RELEASE_TAG: ${{ fromJSON(needs.plan.outputs.tags).desktop.tag }}
           PATCH_HASH: ${{ fromJSON(needs.plan.outputs.tags).desktop.ph }}
         run: |
-          (cd out && sha256sum * > SHA256SUMS)
+          (cd out && gh release download "$RELEASE_TAG" --pattern "*" --clobber 2>/dev/null || true)
+          (cd out && rm -f SHA256SUMS && sha256sum * > SHA256SUMS)
           python3 release.py desktop "$RELEASE_TAG" "$PATCH_HASH" > notes.md
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" out/* --clobber
