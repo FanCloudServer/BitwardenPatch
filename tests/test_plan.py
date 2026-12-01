@@ -31,6 +31,27 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(json.loads(result['matrix'])['include'][0]['target'], 'browser')
         self.assertEqual(result['any'], '1')
 
+    def test_desktop_workflow_plans_windows_and_macos(self):
+        result, calls = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true'})
+        self.assertEqual([call.args for call in calls], [('desktop',)])
+        self.assertEqual(list(json.loads(result['tags'])), ['desktop'])
+        matrix = json.loads(result['matrix'])['include']
+        platforms = [item['platform'] for item in matrix]
+        self.assertEqual(platforms, ['windows-x64', 'macos-arm64', 'macos-x64'])
+        self.assertEqual([item['source'] for item in matrix], ['1', '0', '0'])
+        self.assertEqual(result['any'], '1')
+
+    def test_desktop_workflow_filters_platform(self):
+        result_win, _ = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true', 'DESKTOP_PLATFORM': 'windows'})
+        matrix_win = json.loads(result_win['matrix'])['include']
+        self.assertEqual([item['platform'] for item in matrix_win], ['windows-x64'])
+        self.assertEqual(matrix_win[0]['source'], '1')
+
+        result_mac, _ = self.planned({'BUILD_TARGET': 'desktop', 'FORCE_BUILD': 'true', 'DESKTOP_PLATFORM': 'macos'})
+        matrix_mac = json.loads(result_mac['matrix'])['include']
+        self.assertEqual([item['platform'] for item in matrix_mac], ['macos-arm64', 'macos-x64'])
+        self.assertEqual([item['source'] for item in matrix_mac], ['1', '0'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,73 @@
+name: Desktop build and publish
+on:
+  workflow_dispatch:
+    inputs:
+      platform: {description: Target platform (all, windows, macos), default: all, type: choice, options: [all, windows, macos]}
+      force: {description: Rebuild current upstream version, type: boolean, default: false}
+      tag: {description: Upstream desktop tag (empty for latest), type: string, default: ''}
+concurrency: {group: desktop-release, cancel-in-progress: false}
+permissions: {contents: write}
+defaults: {run: {shell: bash}}
+env:
+  PYTHONUNBUFFERED: "1"
+  FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
+  OVERRIDE_TAG: ${{ github.event.inputs.tag || '' }}
+  DESKTOP_PLATFORM: ${{ github.event.inputs.platform || 'all' }}
+  BUILD_TARGET: desktop
+  GH_TOKEN: ${{ github.token }}
+  GITHUB_TOKEN: ${{ github.token }}
+  SITE_URL: ${{ vars.SITE_URL }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {matrix: "${{ steps.p.outputs.matrix }}", tags: "${{ steps.p.outputs.tags }}", any: "${{ steps.p.outputs.any }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: python3 plan.py
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == '1'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: "${{ fromJSON(needs.plan.outputs.matrix) }}"}
+    env: {NANO_PLATFORM: "${{ matrix.platform }}", NANO_SOURCE: "${{ matrix.source }}", NODE_OPTIONS: "--max-old-space-size=8192"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: pip install -q Pillow==13.0.0
+      - name: Build Desktop application
+        run: python3 nano.py build desktop '${{ fromJSON(needs.plan.outputs.tags).desktop.tag }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: out
+          merge-multiple: true
+      - name: Publish verified desktop artifacts
+        env:
+          RELEASE_TAG: ${{ fromJSON(needs.plan.outputs.tags).desktop.tag }}
+          PATCH_HASH: ${{ fromJSON(needs.plan.outputs.tags).desktop.ph }}
+        run: |
+          (cd out && sha256sum * > SHA256SUMS)
+          python3 release.py desktop "$RELEASE_TAG" "$PATCH_HASH" > notes.md
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" out/* --clobber
+            gh release edit "$RELEASE_TAG" --notes-file notes.md
+          else
+            gh release create "$RELEASE_TAG" out/* --title "Bitwarden Patched Desktop $RELEASE_TAG" --notes-file notes.md --latest=false
+          fi
+          bash scripts/record_state.sh desktop "$RELEASE_TAG" "$PATCH_HASH"

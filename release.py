@@ -26,7 +26,7 @@ def desktop_label(name):
     m = re.search(r"-(windows|linux|macos)-(x64|arm64)-", name)
     if not m:
         return None
-    what = ("installer" if "Setup" in name else "portable" if "Portable" in name else
+    what = ("installer" if "Setup" in name else "portable" if "portable" in name.lower() else
             next((e for e in ("AppImage", "deb", "rpm", "dmg", "zip", "tar.gz") if name.endswith(e)), "file"))
     note = {"installer": "Standard Windows installer.", "portable": "Single exe, no install needed.", "AppImage": "Runs on most Linux distributions: `chmod +x` and run.",
             "deb": "Debian, Ubuntu, Mint and derivatives.", "rpm": "Fedora, RHEL and openSUSE derivatives.", "dmg": "Drag to Applications. Unsigned: right-click, Open the first time.",

@@ -25,6 +25,11 @@ UBU = "ubuntu-latest"
 MATRIX = {  # target: [(job id, runner, extra matrix keys)]
     "android": [("arm64-v8a", UBU, {"abi": "arm64-v8a"})],
     "browser": [("browser", UBU, {})],
+    "desktop": [
+        ("windows-x64", "windows-latest", {}),
+        ("macos-arm64", "macos-latest", {}),
+        ("macos-x64", "macos-13", {}),
+    ],
 }
 
 
@@ -47,7 +52,7 @@ def main():
     for target, jobs in MATRIX.items():
         if target != requested:
             continue
-        tag = nano.latest(target)
+        tag = os.environ.get("OVERRIDE_TAG") or nano.latest(target)
         body = sp.run(
             ["gh", "release", "view", tag, "--json", "body", "--jq", ".body"],
             capture_output=True,
@@ -57,13 +62,22 @@ def main():
             print(f"{target} {tag}: already built")
             continue
         tags[target] = {"tag": tag, "ph": ph}
-        for i, (id_, runner, extra) in enumerate(jobs):
+        has_source = False
+        for id_, runner, extra in jobs:
+            if target == "desktop":
+                platform_filter = os.environ.get("DESKTOP_PLATFORM", "all")
+                if platform_filter == "windows" and not id_.startswith("windows"):
+                    continue
+                if platform_filter == "macos" and not id_.startswith("macos"):
+                    continue
+            source_flag = "1" if not has_source else "0"
+            has_source = True
             include.append({
                 "target": target,
                 "id": id_,
                 "os": runner,
                 "platform": id_ if target == "desktop" else "",
-                "source": "1" if i == 0 else "0",
+                "source": source_flag,
                 **extra,
             })
     out = os.environ.get("GITHUB_OUTPUT")
