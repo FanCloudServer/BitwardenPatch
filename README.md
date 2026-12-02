@@ -1,6 +1,6 @@
 # BitwardenPatch
 
-FanCloudServer 个人维护的 Android arm64-v8a 与浏览器扩展构建站点。
+FanCloudServer 个人维护的 Android arm64-v8a、桌面端（Windows/macOS/Linux）与浏览器扩展构建站点。
 基于 [mkalmousli/BitwardenPatched](https://github.com/mkalmousli/BitwardenPatched)，保留 GPL-3.0 许可及上游归属。
 
 ## 构建策略
@@ -10,8 +10,8 @@ FanCloudServer 个人维护的 Android arm64-v8a 与浏览器扩展构建站点�
 - 保留上游动态源码定位；匹配失败立即停止，不发布失败构建。
 - 独立应用 ID `com.fan.bitwarden.patched`，可以和官方版并存。
 - 构建前核对签名证书指纹；签名失败不会生成可发布版本。
-- ARM 将 APK、浏览器 ZIP、各自的修改后源码、签名索引和网站发布到 `https://app.12200728.xyz/bitwarden/`。
-- GitHub Actions 分别提供 Android 和浏览器手动备用构建，将 APK 或两个浏览器 ZIP、对应源码和 SHA256SUMS 发布到本仓库 Releases；同版本重建更新 Release 附件，不删除 Release 或标签。
+- ARM 将 APK、桌面安装包、浏览器 ZIP、各自的修改后源码、签名索引和网站发布到 `https://app.12200728.xyz/bitwarden/`。
+- GitHub Actions 分别提供 Android、桌面端和浏览器手动备用构建，将 APK、桌面安装包或两个浏览器 ZIP、对应源码和 SHA256SUMS 发布到本仓库 Releases；同版本重建更新 Release 附件，不删除 Release 或标签。桌面端按平台分别构建（Windows x64、macOS arm64/x64，可选 Linux x64），勾选平台后只重建缺失的平台。
 
 ## GitHub 配置
 
@@ -28,11 +28,12 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 
 `build_targets.py` 修改客户端的最终 `isPremium` 判断；`brand_android.py` 设置 Android 名称、包名、图标角标和 ABI 版本号；`brand_browser.py` 设置扩展名称、Firefox 独立 ID 和图标角标。
 不更改加密、登录、同步或服务端权限；不授予 Bitwarden 官方云服务订阅权益。
-每次发布都提供修改后的对应源码包。浏览器扩展不连接商店更新服务：Chromium 通过“加载已解压的扩展”使用，Firefox 在 `about:debugging` 临时加载。桌面构建代码作为上游历史保留，自动流水线不运行它。
+每次发布都提供修改后的对应源码包。浏览器扩展不连接商店更新服务：Chromium 通过“加载已解压的扩展”使用，Firefox 在 `about:debugging` 临时加载。桌面端只由手动工作流构建，未做代码签名，也不会自动更新。
 
 ## 手动运行
 
 在 Actions 中选择 **Android build and publish → Run workflow**；只在确需重建同一版本时勾选 `force`。
+桌面端选择 **Desktop build and publish → Run workflow**，按勾选的平台构建安装包和修改后源码，发布 Release 后与其它平台一起渲染站点并部署到 ARM。
 浏览器选择 **Browser build and publish → Run workflow**，会构建 Chromium Manifest V3、Firefox ZIP 和修改后源码，验证 manifest、ZIP、补丁与 SHA-256 后发布 Release，并保留 Android 更新源发布到 ARM 站点。
 需要单独检查代码时，可手动运行 **checks → Run workflow**；普通提交和 PR 不会自动运行检查。
 所有版本必须保留同一份签名密钥，手机才能覆盖更新。
@@ -41,11 +42,10 @@ Actions Variable `SITE_URL` 控制更新源的正式 HTTPS 地址。
 
 正式站点：`https://app.12200728.xyz/bitwarden/`；F-Droid 仓库为同路径下的 `repo`。
 下载站、软件源索引、APK、插件与源码均需要独立下载账号。浏览器弹出账号密码验证；F-Droid 客户端添加源后输入同一账号密码，不能使用网页的统一登录会话代替。
-Nginx 账号哈希在 `/etc/nginx/auth/bitwarden-patch.htpasswd`；ARM 发布回读凭据在 `/etc/bitwarden-patch-build/download-auth.json`（root/0600）。`scripts/site_http.py` 仅向配置的下载站路径发送凭据，并拒绝将认证信息跟随重定向发送到其他地址。
-修改下载账号密码时须同步维护发布回读凭据。凭据不能提交 Git 或写入公开链接；历史 GitHub 手动工作流若要发布到此私有站点，也需另行提供认证配置，目前使用 ARM 发布。
+下载页、软件源与安装包使用统一登录账号及站点授权；ARM 本地发布回读直接用 `BITWARDEN_SITE_LOCAL_ROOT` 读取已发布目录，不再保存下载凭据。GitHub 工作流不需要读取站点：接收程序自校验并回传发布回执。桌面安装包较大，接收程序的上传上限为 4 GiB，站点保留最近三次发布。
 `DEPLOY_SSH_KEY` 是独立部署账号的密钥，只允许执行接收脚本，不允许交互式 shell 或端口转发。
 `deploy/known_hosts` 固定 ARM SSH 主机公钥；部署脚本只传公开页面、索引、APK 和对应源码，不上传 `.git` 或签名配置。
-GitHub 单目标发布通过 `scripts/preserve_site.py` 从正式站点保留另一目标的产物及源码，逐个核对大小和 SHA-256；部署归档将 F-Droid 链接转换为普通文件，发布后回读版本清单。Android 和浏览器工作流共用发布锁。
+GitHub 单目标发布通过 `scripts/preserve_site.py` 按 `state.json` 补齐其它目标的产物及源码：优先从本机已发布目录复制，否则从 GitHub Release 下载，逐个核对大小和 SHA-256；部署归档将 F-Droid 链接转换为普通文件。接收程序校验归档路径、仓库身份、签名索引和每个产物的 SHA-256，切换 `current` 后回传发布回执（版本清单 SHA-256、文件数和字节数），工作流据此确认线上字节与本地一致。Android、桌面端和浏览器工作流共用发布锁。
 服务器接收程序校验归档路径、仓库身份、APK 和对应源码的 SHA-256，原子切换 `/srv/bitwarden-patch/current`，保留最近三次部署。
 Nginx 片段 `/etc/nginx/snippets/bitwarden-patch.conf` 只开放新静态路径，其余站点权限保留。
 

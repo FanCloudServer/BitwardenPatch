@@ -2,6 +2,7 @@
 import json, os, pathlib, shutil, subprocess, sys, tempfile, types
 import urllib.parse
 from server_common import ROOT, digest, load_state, run
+from preserve_site import directory
 from site_http import open_url
 
 SITE_REPOSITORY = "FanCloudServer/BitwardenPatch"
@@ -31,7 +32,8 @@ def render_site(site, state_file, baseline=None):
     import sitegen
     sitegen.fill(str(site))
     required = [site / "index.html", site / "repository.json", site / "data/versions.json",
-                site / "repo/index-v1.jar", site / "style.css", site / "site.js", site / "browser.js"]
+                site / "repo/index-v1.jar", site / "style.css", site / "site.js", site / "browser.js",
+                site / "desktop.js", site / "versions.js"]
     if not all(path.is_file() for path in required):
         raise SystemExit("Generated site is incomplete")
     with tempfile.TemporaryDirectory() as directory:
@@ -69,15 +71,12 @@ def verify_published(site_url, state_file):
     base = site_url.rstrip("/")
     with open_url(f"{base}/data/versions.json", timeout=30) as response:
         website = json.load(response)
-    for target in ("android", "browser"):
+    for target in ("android", "browser", "desktop"):
         entries = state.get(target, [])
         if not entries:
             continue
         if not website.get(target) or website[target][0]["tag"] != entries[0]["tag"]:
             raise SystemExit(f"Published {target} metadata does not match the new state")
         for asset in entries[0]["assets"]:
-            directory = ("repo" if asset["name"].endswith(".apk")
-                         else "browser" if asset["name"].endswith(".zip")
-                         else "source")
-            path = f"{directory}/{urllib.parse.quote(asset['name'])}"
+            path = f"{directory(target, asset['name'])}/{urllib.parse.quote(asset['name'])}"
             download_and_hash(f"{base}/{path}", asset["sha256"], asset["size"])

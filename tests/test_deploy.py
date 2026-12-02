@@ -23,7 +23,7 @@ class DeploymentTests(unittest.TestCase):
                     receiver.validate_archive(archive)
         with self.archive("repo/app.apk") as archive:
             self.assertEqual(len(receiver.validate_archive(archive)), 1)
-        for name in ("style.css", "site.js", "browser.js"):
+        for name in ("style.css", "site.js", "browser.js", "desktop.js", "versions.js", "desktop/app.exe"):
             with self.subTest(allowed=name), self.archive(name) as archive:
                 self.assertEqual(len(receiver.validate_archive(archive)), 1)
 
@@ -32,6 +32,7 @@ class DeploymentTests(unittest.TestCase):
         (stage / "repo").mkdir()
         (stage / "data").mkdir()
         (stage / "source").mkdir()
+        (stage / "desktop").mkdir()
         (stage / "index.html").write_text("page")
         (stage / "repo/index-v1.jar").write_bytes(b"signed-index-fixture")
         (stage / "source/test-source.tar.gz").write_bytes(b"source")
@@ -40,6 +41,7 @@ class DeploymentTests(unittest.TestCase):
             "fingerprint": receiver.FINGERPRINT,
         }))
         (stage / "repo/test.apk").write_bytes(b"apk")
+        (stage / "desktop/test-setup.exe").write_bytes(b"exe")
         (stage / "data/versions.json").write_text(json.dumps({
             "generated": "2026-11-26T00:00:00Z",
             "repo": "FanCloudServer/BitwardenPatch",
@@ -50,6 +52,9 @@ class DeploymentTests(unittest.TestCase):
                 "sha256": hashlib.sha256(b"source").hexdigest(),
             }]}],
             "browser": [],
+            "desktop": [{"assets": [{
+                "name": "test-setup.exe", "size": 3, "sha256": hashlib.sha256(b"exe").hexdigest()
+            }]}],
         }))
         return stage
 
@@ -63,6 +68,17 @@ class DeploymentTests(unittest.TestCase):
             (stage / "repo/test.apk").write_bytes(b"apk")
             (stage / "repository.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "identity"):
+                receiver.validate_site(stage)
+
+    def test_desktop_installer_is_required_and_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            stage = self.prepare(directory)
+            receiver.validate_site(stage)
+            (stage / "desktop/test-setup.exe").write_bytes(b"bad")
+            with self.assertRaisesRegex(ValueError, "desktop artifact checksum"):
+                receiver.validate_site(stage)
+            (stage / "desktop/test-setup.exe").unlink()
+            with self.assertRaisesRegex(ValueError, "desktop artifact missing"):
                 receiver.validate_site(stage)
 
     def test_corresponding_source_matches_manifest(self):

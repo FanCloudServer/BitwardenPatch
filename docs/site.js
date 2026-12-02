@@ -1,46 +1,12 @@
 import { downloadButton, renderBrowser } from "./browser.js";
+import { renderDesktop } from "./desktop.js";
+import { renderVersions } from "./versions.js";
 const $ = selector => document.querySelector(selector);
 const baseUrl = new URL(location.href);
 const assetUrl = (directory, asset) => new URL(asset.name, new URL(`${directory}/`, baseUrl)).href;
-const label = tag => tag.replace(/^browser-/, "").replace(/^v/, "");
+const label = tag => tag.replace(/^browser-|^desktop-/, "").replace(/^v/, "");
 const bytes = size => size >= 1048576 ? `${(size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(size / 1024))} KB`;
 let versionData;
-function renderVersions(target, host) {
-  host.replaceChildren();
-  host.classList.remove("skeleton");
-  const entries = versionData[target] || [];
-  if (!entries.length) {
-    host.textContent = "暂无已发布版本。";
-    return;
-  }
-  entries.forEach((entry, index) => {
-    const details = document.createElement("details");
-    details.className = "release";
-    details.open = index === 0;
-    const summary = document.createElement("summary");
-    const title = document.createElement("span");
-    title.textContent = `${target === "android" ? "Android" : "浏览器"} ${label(entry.tag)}`;
-    const meta = document.createElement("small");
-    meta.textContent = `${new Date(entry.built).toLocaleDateString("zh-CN")}${index === 0 ? " · 最新" : ""}`;
-    summary.append(title, meta);
-    const table = document.createElement("table");
-    for (const asset of entry.assets) {
-      const row = document.createElement("tr");
-      const file = document.createElement("td");
-      const link = document.createElement("a");
-      const directory = asset.name.endsWith(".apk") ? "repo" : asset.name.endsWith(".zip") ? "browser" : "source";
-      link.href = assetUrl(directory, asset);
-      link.textContent = asset.name;
-      file.append(link);
-      const size = document.createElement("td");
-      size.textContent = bytes(asset.size);
-      row.append(file, size);
-      table.append(row);
-    }
-    details.append(summary, table);
-    host.append(details);
-  });
-}
 async function init() {
   let repository;
   try {
@@ -51,6 +17,7 @@ async function init() {
   } catch {
     $("#downloads").textContent = "暂时无法读取版本信息，请稍后刷新。";
     $("#browser-panel").textContent = "暂时无法读取浏览器扩展版本。";
+    $("#desktop-panel").textContent = "暂时无法读取桌面端版本。";
     return;
   }
   const android = versionData.android?.[0];
@@ -92,7 +59,15 @@ async function init() {
     $("#browser-panel").classList.remove("skeleton");
     $("#browser-panel").textContent = "浏览器扩展尚在构建。";
   }
-  renderVersions("android", $("#android-versions"));
-  renderVersions("browser", $("#browser-versions"));
+  const desktop = versionData.desktop?.[0];
+  if (desktop) {
+    renderDesktop(desktop, assetUrl, label);
+  } else {
+    $("#desktop-panel").classList.remove("skeleton");
+    $("#desktop-panel").textContent = "桌面端尚在构建。";
+  }
+  for (const target of ["android", "browser", "desktop"]) {
+    renderVersions(target, $(`#${target}-versions`), versionData, assetUrl, label);
+  }
 }
 init();

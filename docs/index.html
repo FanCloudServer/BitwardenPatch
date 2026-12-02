@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bitwarden Patch · Android 与浏览器扩展</title>
-<meta name="description" content="FanCloudServer 维护的 Bitwarden Android 修改版、F-Droid 更新源及 Chromium/Firefox 浏览器扩展。">
+<title>Bitwarden Patch · Android、桌面端与浏览器扩展</title>
+<meta name="description" content="FanCloudServer 维护的 Bitwarden Android 修改版、F-Droid 更新源、Windows/macOS/Linux 桌面安装包及 Chromium/Firefox 浏览器扩展。">
 <meta name="theme-color" content="#0f766e"><meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 </head><body>
@@ -18,21 +18,22 @@
 <symbol id="cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
 <symbol id="fork" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v2a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V7M12 12v5"/></symbol>
 <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8m-4-4v4"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></symbol>
 <symbol id="github" viewBox="0 0 24 24"><path d="M9 19c-4 1-4-2-6-2m12 4v-3.5c0-1 .1-1.4-.5-2 3-.3 6-1.5 6-6.5a5 5 0 0 0-1.3-3.5 4.6 4.6 0 0 0-.1-3.5S17.8 2.7 16.5 4a12 12 0 0 0-6 0C9.2 2.7 8.1 3 8.1 3a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 6.7 10c0 5 3 6.2 6 6.5-.6.6-.6 1.2-.5 2V21"/></symbol>
 </defs></svg>
 <div class="wrap">
 <header class="site-header">
 <a class="brand" href="#"><span class="logo"><svg viewBox="0 0 64 64"><path d="M32 6 10 15v18c0 13 9 21 22 27 13-6 22-14 22-27V15z"/><path d="M32 14v37c-10-5-15-11-15-19V18z"/><text x="46" y="50">P</text></svg></span><b>Bitwarden Patch</b></a>
-<nav><a href="#android">Android</a><a href="#browser">浏览器</a><a href="#versions">版本</a><a href="#faq">FAQ</a></nav>
+<nav><a href="#android">Android</a><a href="#desktop">桌面端</a><a href="#browser">浏览器</a><a href="#versions">版本</a><a href="#faq">FAQ</a></nav>
 <a class="github" href="https://github.com/FanCloudServer/BitwardenPatch" aria-label="GitHub"><svg class="i fill"><use href="#github"/></svg><span>GitHub</span></a>
 </header>
 <main id="main">
 <section class="hero">
 <div class="eyebrow">FanCloudServer · 非官方 GPL 构建</div>
 <h1>Bitwarden，<span>已修改，持续可用。</span></h1>
-<p class="lead">基于官方开源客户端，启用客户端 Premium 判断，同时保留正常登录、同步与加密流程。提供 Android、F-Droid、Chromium 与 Firefox 版本，并同步发布对应源码。</p>
-<div class="cta-row"><a class="btn" id="hero-android" href="#android"><svg class="i"><use href="#phone"/></svg><span>Android<small>正在读取版本…</small></span></a><a class="btn alt" id="hero-browser" href="#browser"><svg class="i"><use href="#puzzle"/></svg><span>浏览器扩展<small>Chromium + Firefox</small></span></a></div>
+<p class="lead">基于官方开源客户端，启用客户端 Premium 判断，同时保留正常登录、同步与加密流程。提供 Android、F-Droid、Windows/macOS/Linux 桌面端、Chromium 与 Firefox 版本，并同步发布对应源码。</p>
+<div class="cta-row"><a class="btn" id="hero-android" href="#android"><svg class="i"><use href="#phone"/></svg><span>Android<small>正在读取版本…</small></span></a><a class="btn alt" id="hero-browser" href="#browser"><svg class="i"><use href="#puzzle"/></svg><span>浏览器扩展<small>Chromium + Firefox</small></span></a><a class="btn alt" id="hero-desktop" href="#desktop"><svg class="i"><use href="#monitor"/></svg><span>桌面端<small>Windows · macOS · Linux</small></span></a></div>
 <div class="badges"><span>独立应用 ID</span><span>源码同发</span><span>每天检查更新</span></div>
 </section>
 
@@ -42,6 +43,11 @@
 <article class="card"><div class="card-head"><h3>下载 APK</h3><span class="tag">最新版</span></div><div id="downloads" class="download-stack skeleton">正在读取 Android 版本…</div><div class="source-line"><a id="source" class="btn secondary" hidden>下载对应源码</a></div><details class="hash"><summary>SHA-256 校验值</summary><code id="apk-hash"></code></details></article>
 <article class="card"><div class="card-head"><h3>F-Droid 更新源</h3><span class="tag">自动更新</span></div><p class="muted">添加以下软件源后，输入与下载站相同的账号密码。签名指纹保持不变。</p><div class="action-row"><a id="fdroid" class="btn" href="#"><svg class="i"><use href="#download"/></svg><span>添加软件源</span></a><button class="btn alt" id="copy-fdroid" type="button"><svg class="i"><use href="#copy"/></svg><span>复制地址</span></button></div><code id="address" class="full-code">正在读取…</code><details class="hash"><summary>签名证书 SHA-256</summary><code id="fingerprint"></code></details></article>
 </div>
+</section>
+
+<section id="desktop" class="section">
+<div class="section-title"><span class="section-icon"><svg class="i"><use href="#monitor"/></svg></span><div><h2>桌面端</h2><p>Windows、macOS 与 Linux 安装包，与官方桌面客户端并存。</p></div></div>
+<article class="card browser-card"><div id="desktop-tabs" class="tabs" role="tablist" aria-label="选择操作系统"></div><div id="desktop-panel" class="browser-panel skeleton">正在读取桌面端版本…</div><div class="source-line"><a id="desktop-source" class="btn secondary" hidden>下载桌面端对应源码</a></div></article>
 </section>
 
 <section id="browser" class="section">
@@ -59,8 +65,8 @@
 </ul></section>
 
 <section id="versions" class="section">
-<div class="section-title"><span class="section-icon">≡</span><div><h2>版本记录</h2><p>当前站点保留的 Android 与浏览器构建。</p></div></div>
-<article class="card"><h3>Android</h3><div id="android-versions" class="release-list skeleton">正在读取…</div><h3 class="release-heading">浏览器扩展</h3><div id="browser-versions" class="release-list skeleton">正在读取…</div></article>
+<div class="section-title"><span class="section-icon">≡</span><div><h2>版本记录</h2><p>当前站点保留的 Android、桌面端与浏览器构建。</p></div></div>
+<article class="card"><h3>Android</h3><div id="android-versions" class="release-list skeleton">正在读取…</div><h3 class="release-heading">桌面端</h3><div id="desktop-versions" class="release-list skeleton">正在读取…</div><h3 class="release-heading">浏览器扩展</h3><div id="browser-versions" class="release-list skeleton">正在读取…</div></article>
 </section>
 
 <section id="faq" class="section">
@@ -70,6 +76,7 @@
 <details><summary>它会替换官方 Bitwarden 吗？</summary><p>Android 使用 <code>com.fan.bitwarden.patched</code>，可与官方应用并存。请使用你原来的 Bitwarden 或 Vaultwarden 账号登录。</p></details>
 <details><summary>Chrome、Edge 或 Brave 如何安装？</summary><p>下载 Chromium ZIP 并解压；打开扩展管理页，启用开发者模式，点击“加载已解压的扩展”，选择解压目录。</p></details>
 <details><summary>Firefox 如何安装和更新？</summary><p>打开 <code>about:debugging</code>，选择“临时载入附加组件”，选取 ZIP 中的 <code>manifest.json</code>。重启 Firefox 后可能需要重新加载，更新时重新下载即可。</p></details>
+<details><summary>桌面端如何安装和更新？</summary><p>Windows 用安装版或便携版，macOS 用 dmg/zip，Linux 用 AppImage、deb 或 rpm。构建未做代码签名，首次运行需要手动放行；不会自动更新，更新时重新下载覆盖安装即可。</p></details>
 <details><summary>扩展会自动更新吗？</summary><p>不会。浏览器扩展未上架商店，也没有商店更新服务；Android 可通过 F-Droid 更新，浏览器扩展需要手动替换。</p></details>
 <details><summary>修改了哪些内容？</summary><p>仅修改客户端 Premium 判断、名称、包名与标识，不授予 Bitwarden 官方云服务权益。加密、网络与同步代码不因补丁改变。</p></details>
 </div>

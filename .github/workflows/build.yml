@@ -71,7 +71,7 @@ jobs:
           python3 scripts/restore_signing.py
       - if: vars.SITE_URL != ''
         run: |
-          python3 scripts/preserve_site.py browser
+          python3 scripts/preserve_site.py
           python3 sitegen.py
       - name: Deploy to ARM static website
         if: vars.SITE_URL != ''

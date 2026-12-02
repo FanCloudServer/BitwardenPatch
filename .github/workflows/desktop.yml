@@ -79,3 +79,18 @@ jobs:
             gh release create "$RELEASE_TAG" out/* --title "Bitwarden Patched Desktop $RELEASE_TAG" --notes-file notes.md --latest=false
           fi
           bash scripts/record_state.sh desktop "$RELEASE_TAG" "$PATCH_HASH"
+      - name: Restore signing identity for the retained F-Droid repository
+        if: vars.SITE_URL != ''
+        env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
+        run: |
+          pip install -q fdroidserver pillow
+          python3 scripts/restore_signing.py
+      - name: Collect every platform and render the site
+        if: vars.SITE_URL != ''
+        run: |
+          python3 scripts/preserve_site.py
+          python3 sitegen.py
+      - name: Deploy to ARM static website
+        if: vars.SITE_URL != ''
+        env: {DEPLOY_SSH_KEY: "${{ secrets.DEPLOY_SSH_KEY }}"}
+        run: bash scripts/deploy_site.sh

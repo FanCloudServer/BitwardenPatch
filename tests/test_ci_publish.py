@@ -1,39 +1,72 @@
-import hashlib, importlib.util, io, json, pathlib, subprocess, sys, tarfile, tempfile, unittest
+import hashlib, importlib.util, json, pathlib, subprocess, sys, tarfile, tempfile, unittest
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('preserve_browser', ROOT / 'scripts/preserve_site.py')
-preserve_browser = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(preserve_browser)
+spec = importlib.util.spec_from_file_location('preserve', ROOT / 'scripts/preserve_site.py')
+preserve = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(preserve)
 spec = importlib.util.spec_from_file_location('receiver', ROOT / 'deploy/receive.py')
 receiver = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(receiver)
 
+INSTALLER = 'bitwarden-patched-desktop-v1-windows-x64-Setup-1.exe'
+SOURCE = 'bitwarden-patched-desktop-v1-source.tar.gz'
+
+
+def asset(name, content):
+    return {'name': name, 'size': len(content), 'sha256': hashlib.sha256(content).hexdigest()}
+
 
 class CiPublishTests(unittest.TestCase):
-    def test_browser_refresh_retains_android_and_verifies_browser_bytes(self):
-        name = 'bitwarden-patched-browser-v1-dist-chrome.zip'
-        asset = {'name': name, 'size': 3, 'sha256': hashlib.sha256(b'zip').hexdigest()}
-        published = {'repo': 'FanCloudServer/BitwardenPatch', 'browser': [{'tag': 'browser-v1', 'assets': [asset]}]}
+    def state(self, root, files, target='desktop'):
+        path = root / 'state.json'
+        path.write_text(json.dumps({target: [{'tag': f'{target}-v1', 'assets': [
+            asset(name, content) for name, content in files.items()]}]}))
+        return path
+
+    def test_missing_installer_is_downloaded_and_verified(self):
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            state_file = root / 'state.json'
-            initial = {'android': [{'tag': 'android-v2'}], 'browser': []}
-            state_file.write_text(json.dumps(initial))
-            responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'bad')]
-            with patch.object(preserve_browser, 'open_url', side_effect=responses):
+            state = self.state(root, {INSTALLER: b'exe'})
+            with patch.object(preserve, 'download',
+                              side_effect=lambda url, path: pathlib.Path(path).write_bytes(b'exe')) as fetch:
+                preserve.preserve(state, root / 'out')
+            self.assertEqual(fetch.call_args.args[0],
+                             f'https://github.com/FanCloudServer/BitwardenPatch/releases/download/desktop-v1/{INSTALLER}')
+            self.assertEqual((root / 'out' / INSTALLER).read_bytes(), b'exe')
+
+    def test_checksum_mismatch_leaves_nothing_behind(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            state = self.state(root, {INSTALLER: b'exe'})
+            with patch.object(preserve, 'download',
+                              side_effect=lambda url, path: pathlib.Path(path).write_bytes(b'bad')):
                 with self.assertRaisesRegex(ValueError, 'checksum'):
-                    preserve_browser.preserve('https://example.com/bitwarden', root / 'out', state_file)
-            self.assertEqual(json.loads(state_file.read_text()), initial)
-            self.assertFalse((root / 'out' / name).exists())
-            responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'zip')]
-            with patch.object(preserve_browser, 'open_url', side_effect=responses) as fetch:
-                preserve_browser.preserve('https://example.com/bitwarden/', root / 'out', state_file)
-            self.assertEqual(fetch.call_args.args[0], 'https://example.com/bitwarden/browser/' + name)
-            result = json.loads(state_file.read_text())
-            self.assertEqual(result['android'], initial['android'])
-            self.assertEqual(result['browser'], published['browser'])
-            self.assertEqual((root / 'out' / name).read_bytes(), b'zip')
+                    preserve.preserve(state, root / 'out')
+            self.assertFalse((root / 'out' / INSTALLER).exists())
+
+    def test_local_published_copy_is_preferred_over_the_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            state = self.state(root, {SOURCE: b'stale'})
+            (root / 'current/source').mkdir(parents=True)
+            (root / 'current/source' / SOURCE).write_bytes(b'source')
+            with patch.object(preserve, 'download', side_effect=AssertionError('network used')):
+                preserve.preserve(state, root / 'out', root / 'current')
+            self.assertEqual((root / 'out' / SOURCE).read_bytes(), b'source')
+            manifest = json.loads(state.read_text())['desktop'][0]['assets'][0]
+            self.assertEqual(manifest['size'], len(b'source'))
+            self.assertEqual(manifest['sha256'], hashlib.sha256(b'source').hexdigest())
+
+    def test_assets_already_in_out_are_not_fetched_again(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            (root / 'out').mkdir()
+            (root / 'out' / INSTALLER).write_bytes(b'exe')
+            state = self.state(root, {INSTALLER: b'exe'})
+            with patch.object(preserve, 'download', side_effect=AssertionError('network used')):
+                preserve.preserve(state, root / 'out')
+            self.assertEqual((root / 'out' / INSTALLER).read_bytes(), b'exe')
 
     @unittest.skipUnless(sys.platform == 'linux', 'GNU tar and filesystem links required')
     def test_deployment_tar_materializes_fdroid_links(self):
@@ -52,24 +85,6 @@ class CiPublishTests(unittest.TestCase):
                 self.assertTrue(all(item.isfile() or item.isdir() for item in members))
                 self.assertEqual(payload.extractfile('repo/index.jar').read(), b'signed')
                 self.assertEqual(payload.extractfile('repo/latest.jar').read(), b'signed')
-
-    def test_browser_publish_preserves_verified_android(self):
-        name = 'bitwarden-patched-android-v1-arm64-v8a.apk'
-        asset = {'name': name, 'size': 3, 'sha256': hashlib.sha256(b'apk').hexdigest()}
-        published = {'repo': 'FanCloudServer/BitwardenPatch', 'android': [{'tag': 'v1', 'assets': [asset]}]}
-        with tempfile.TemporaryDirectory() as directory:
-            root = pathlib.Path(directory)
-            state_file = root / 'state.json'
-            browser = [{'tag': 'browser-v2'}]
-            state_file.write_text(json.dumps({'android': [], 'browser': browser}))
-            responses = [io.BytesIO(json.dumps(published).encode()), io.BytesIO(b'apk')]
-            with patch.object(preserve_browser, 'open_url', side_effect=responses) as fetch:
-                preserve_browser.preserve('https://example.com/bitwarden', root / 'out', state_file, 'android')
-            self.assertEqual(fetch.call_args.args[0], 'https://example.com/bitwarden/repo/' + name)
-            result = json.loads(state_file.read_text())
-            self.assertEqual(result['browser'], browser)
-            self.assertEqual(result['android'], published['android'])
-            self.assertEqual((root / 'out' / name).read_bytes(), b'apk')
 
 
 if __name__ == '__main__':

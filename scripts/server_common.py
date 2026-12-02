@@ -45,6 +45,8 @@ def matching_entry(state, target, tag, patch_hash):
 
 
 def asset_directory(name):
+    if name.startswith("bitwarden-patched-desktop-") and not name.endswith("-source.tar.gz"):
+        return "desktop"
     if name.endswith(".apk"):
         return "repo"
     if name.endswith(".zip"):

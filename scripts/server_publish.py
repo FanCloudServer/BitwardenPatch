@@ -11,8 +11,8 @@ def publish_site(site):
     with tempfile.NamedTemporaryFile(prefix="bitwarden-site-", suffix=".tar.gz") as payload:
         with tarfile.open(fileobj=payload, mode="w:gz") as archive:
             archive.dereference = True
-            for name in ("index.html", "style.css", "site.js", "browser.js",
-                         "repository.json", "data", "repo", "browser", "source"):
+            for name in ("index.html", "style.css", "site.js", "browser.js", "desktop.js", "versions.js",
+                         "repository.json", "data", "repo", "browser", "desktop", "source"):
                 if (site / name).exists():
                     archive.add(site / name, arcname=name)
         payload.flush()

@@ -9,6 +9,7 @@ from plan import patch_hash
 import nano
 from server_browser_verify import verify_browser
 from server_common import is_published, load_state, matching_entry, required_environment
+from preserve_site import preserve
 from server_publish import publish_and_verify
 from server_site import record_candidate_state, render_site
 from server_verify import latest_artifact, verify_artifacts
@@ -30,6 +31,7 @@ def parse_args():
 
 def refresh_site(state_file, site_url, current):
     site = ROOT / "work" / "site-current"
+    preserve(state_file, ROOT / "out", current)
     shutil.rmtree(site, ignore_errors=True)
     render_site(site, state_file, current)
     publish_and_verify(site, site_url, state_file, current)
@@ -56,6 +58,7 @@ def build_target(target, tag, state_file, published_root, site_url, ph, force):
     candidate = ROOT / "work" / f"state-{target}-{tag}.json"
     candidate.unlink(missing_ok=True)
     record_candidate_state(state_file, candidate, target, tag, ph)
+    preserve(candidate, ROOT / "out", published_root)
     site = ROOT / "work" / f"site-{target}-{tag}"
     shutil.rmtree(site, ignore_errors=True)
     render_site(site, candidate, published_root)
