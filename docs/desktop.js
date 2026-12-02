@@ -57,11 +57,12 @@ export function renderDesktop(desktop, assetUrl, label) {
       const [left, right] = [rank(a), rank(b)];
       return left[0] - right[0] || left[1] - right[1] || left[2].localeCompare(right[2]);
     });
-    for (const asset of ordered) {
+    ordered.forEach((asset, index) => {
       const arch = platformOf(asset.name)[1];
+      // Only the first file of each system is the recommended one; highlight exactly that button.
       rows.append(downloadButton(assetUrl("desktop", asset), `${kindOf(asset.name)} · ${arch}`,
-        `${desktop.tag} · ${bytes(asset.size)}`, /Setup|\.dmg$/i.test(asset.name)));
-    }
+        `${desktop.tag} · ${bytes(asset.size)}`, index === 0));
+    });
     const note = document.createElement("p");
     note.className = "copy-note";
     note.textContent = mode.notes.join(" ");
