@@ -23,6 +23,16 @@ export function kindOf(name) {
   return found ? found[1] : name;
 }
 
+// Fixed order: architecture first (Apple Silicon before Intel), then the preferred package kind.
+const ARCH_ORDER = ["arm64", "x64"];
+const KIND_ORDER = [/Setup/i, /Portable/i, /\.dmg$/, /\.zip$/, /AppImage$/, /\.deb$/, /\.rpm$/, /\.tar\.gz$/];
+
+function rank(asset) {
+  const arch = ARCH_ORDER.indexOf(platformOf(asset.name)[1]);
+  const kind = KIND_ORDER.findIndex(pattern => pattern.test(asset.name));
+  return [arch < 0 ? 9 : arch, kind < 0 ? 9 : kind, asset.name];
+}
+
 export function renderDesktop(desktop, assetUrl, label) {
   const tabs = $("#desktop-tabs");
   const panel = $("#desktop-panel");
@@ -43,7 +53,11 @@ export function renderDesktop(desktop, assetUrl, label) {
     intro.textContent = `${mode.intro} 当前版本 ${desktop.tag}。`;
     const rows = document.createElement("div");
     rows.className = "download-stack";
-    for (const asset of files.filter(item => platformOf(item.name)[0] === os).sort((a, b) => b.size - a.size)) {
+    const ordered = files.filter(item => platformOf(item.name)[0] === os).sort((a, b) => {
+      const [left, right] = [rank(a), rank(b)];
+      return left[0] - right[0] || left[1] - right[1] || left[2].localeCompare(right[2]);
+    });
+    for (const asset of ordered) {
       const arch = platformOf(asset.name)[1];
       rows.append(downloadButton(assetUrl("desktop", asset), `${kindOf(asset.name)} · ${arch}`,
         `${desktop.tag} · ${bytes(asset.size)}`, /Setup|\.dmg$/i.test(asset.name)));
