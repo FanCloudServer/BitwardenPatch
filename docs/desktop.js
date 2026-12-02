@@ -46,7 +46,7 @@ export function renderDesktop(desktop, assetUrl, label) {
     for (const asset of files.filter(item => platformOf(item.name)[0] === os).sort((a, b) => b.size - a.size)) {
       const arch = platformOf(asset.name)[1];
       rows.append(downloadButton(assetUrl("desktop", asset), `${kindOf(asset.name)} · ${arch}`,
-        `${desktop.tag} · ${bytes(asset.size)}`, /Setup|dmg/.test(kindOf(asset.name))));
+        `${desktop.tag} · ${bytes(asset.size)}`, /Setup|\.dmg$/i.test(asset.name)));
     }
     const note = document.createElement("p");
     note.className = "copy-note";
