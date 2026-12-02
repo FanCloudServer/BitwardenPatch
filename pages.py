@@ -6,6 +6,11 @@ URL = f"https://x-access-token:{os.environ['GITHUB_TOKEN']}@github.com/{REPO}"
 SITE = "work/site"
 
 
+def external():
+    """True when an external host serves the site instead of GitHub Pages."""
+    return os.environ.get("SITE_URL", "").rstrip("/") != f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"
+
+
 def git(*cmd, check=True, **kw):
     return sp.run(["git", "-C", SITE, *cmd], check=check, **kw)
 
@@ -23,7 +28,14 @@ def checkout():
 
 def publish(fill, message="Bitwarden Patched site"):
     """fill(site_dir) edits a fresh checkout; the result replaces gh-pages. If another job published in between,
-    the push is refused (force-with-lease) and everything is redone on top of what it published."""
+    the push is refused (force-with-lease) and everything is redone on top of what it published.
+
+    With an external host there is no git copy: gh-pages would duplicate hundreds of megabytes and GitHub
+    rejects files over 100 MB, so the site is only rendered into work/site for the deploy script."""
+    if external():
+        os.makedirs(SITE, exist_ok=True)
+        fill(SITE)
+        return
     for _ in range(5):
         base = checkout()
         fill(SITE)
@@ -39,7 +51,7 @@ def publish(fill, message="Bitwarden Patched site"):
 
 def enable():
     """Point GitHub Pages at gh-pages (a no-op if already set up) and trigger a build."""
-    if os.environ.get("SITE_URL", "").rstrip("/") != f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}":
-        return  # an external host serves this branch instead of GitHub Pages
+    if external():
+        return  # an external host serves the site instead of GitHub Pages
     sp.run(["gh", "api", "-X", "POST", f"repos/{REPO}/pages", "-f", "source[branch]=gh-pages", "-f", "source[path]=/"], capture_output=True)
     sp.run(["gh", "api", "-X", "POST", f"repos/{REPO}/pages/builds"], capture_output=True)
