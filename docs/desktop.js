@@ -57,12 +57,20 @@ export function renderDesktop(desktop, assetUrl, label) {
       const [left, right] = [rank(a), rank(b)];
       return left[0] - right[0] || left[1] - right[1] || left[2].localeCompare(right[2]);
     });
-    ordered.forEach((asset, index) => {
+    // One row per architecture, with that architecture's packages side by side; the first one is recommended.
+    let row = null;
+    let currentArch = null;
+    for (const asset of ordered) {
       const arch = platformOf(asset.name)[1];
-      // Only the first file of each system is the recommended one; highlight exactly that button.
-      rows.append(downloadButton(assetUrl("desktop", asset), `${kindOf(asset.name)} · ${arch}`,
-        `${desktop.tag} · ${bytes(asset.size)}`, index === 0));
-    });
+      if (arch !== currentArch) {
+        row = document.createElement("div");
+        row.className = "arch-row";
+        rows.append(row);
+        currentArch = arch;
+      }
+      row.append(downloadButton(assetUrl("desktop", asset), `${kindOf(asset.name)} · ${arch}`,
+        `${desktop.tag} · ${bytes(asset.size)}`, row.children.length === 0));
+    }
     const note = document.createElement("p");
     note.className = "copy-note";
     note.textContent = mode.notes.join(" ");
