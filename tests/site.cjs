@@ -40,7 +40,9 @@ const server = http.createServer(async (req, res) => {
           {name: 'browser-source.tar.gz', size: 1024},
         ]}], desktop: mode === 'empty' ? [] : [{tag: 'desktop-v1', built: '2026-11-25T00:00:00Z', assets: [
           {name: 'test-windows-x64-Setup-1.exe', size: 4096}, {name: 'test-windows-x64-Portable-1.exe', size: 2048},
-          {name: 'test-macos-arm64-1.dmg', size: 1024}, {name: 'desktop-source.tar.gz', size: 512},
+          {name: 'test-macos-arm64-1.dmg', size: 1024}, {name: 'test-macos-x64-1.dmg', size: 2048},
+          {name: 'test-macos-x64-1-mac.zip', size: 4096}, {name: 'test-macos-arm64-1-arm64-mac.zip', size: 512},
+          {name: 'desktop-source.tar.gz', size: 128},
         ]}]}}));
       const base = `http://127.0.0.1:${server.address().port}${prefix}/`;
       await page.goto(base);
@@ -68,8 +70,11 @@ const server = http.createServer(async (req, res) => {
         assert.equal(await windows.getAttribute('aria-selected'), 'true');
         assert.equal(await page.locator('#desktop-panel a').first().getAttribute('href'),
           base + 'desktop/test-windows-x64-Setup-1.exe');
-        assert.equal(await page.locator('#desktop-versions a').count(), 4);
+        assert.equal(await page.locator('#desktop-versions a').count(), 7);
         assert.equal(await page.locator('#desktop-source').getAttribute('href'), base + 'source/desktop-source.tar.gz');
+        await page.getByRole('tab', {name: 'macOS', exact: true}).click();
+        assert.deepEqual(await page.locator('#desktop-panel a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href').split('/').pop())),
+          ['test-macos-arm64-1.dmg', 'test-macos-arm64-1-arm64-mac.zip', 'test-macos-x64-1.dmg', 'test-macos-x64-1-mac.zip']);
         assert.ok(await page.locator('link[rel="stylesheet"]').evaluate(link => link.sheet.cssRules.length > 0));
         await page.setViewportSize({width: 390, height: 844});
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
