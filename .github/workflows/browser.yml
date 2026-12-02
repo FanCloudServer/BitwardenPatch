@@ -71,6 +71,6 @@ jobs:
       - name: Preserve Android and render the mixed website
         if: vars.SITE_URL != ''
         run: |
-          python3 scripts/preserve_site.py android
+          python3 scripts/preserve_site.py
           python3 sitegen.py
         if: vars.SITE_URL != ''

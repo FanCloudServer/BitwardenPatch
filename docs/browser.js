@@ -23,7 +23,7 @@ export const browserModes = {
   },
 };
 
-function bytes(size) {
+export function bytes(size) {
   return size >= 1048576 ? `${(size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(size / 1024))} KB`;
 }
 

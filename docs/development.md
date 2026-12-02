@@ -9,8 +9,8 @@ license text and prose documentation are data, not source code.
 - `pages.py`: remote publishing; `sitegen.py`: local site composition.
 - `fdroid_index.py`: F-Droid signing and bounded APK retention.
 - `scripts/apt_repository.py`: signed APT index; `scripts/publish_apt.py`: release publication.
-- `docs/site.js` and `docs/browser.js`: download-site data loading and browser tabs;
-  `docs/style.css`: responsive presentation.
+- `docs/site.js`, `docs/browser.js` and `docs/desktop.js`: download-site data loading, browser tabs
+  and per-OS desktop installers; `docs/versions.js`: version records; `docs/style.css`: presentation.
 
 Use Python 3.12 and Node 24, as in CI. Install Pillow in a virtual environment:
 

@@ -38,6 +38,9 @@ const server = http.createServer(async (req, res) => {
         }], browser: mode === 'empty' ? [] : [{tag: 'browser-v1', built: '2026-11-25T00:00:00Z', assets: [
           {name: 'test-dist-chrome.zip', size: 2048}, {name: 'test-dist-firefox.zip', size: 2048},
           {name: 'browser-source.tar.gz', size: 1024},
+        ]}], desktop: mode === 'empty' ? [] : [{tag: 'desktop-v1', built: '2026-11-25T00:00:00Z', assets: [
+          {name: 'test-windows-x64-Setup-1.exe', size: 4096}, {name: 'test-windows-x64-Portable-1.exe', size: 2048},
+          {name: 'test-macos-arm64-1.dmg', size: 1024}, {name: 'desktop-source.tar.gz', size: 512},
         ]}]}}));
       const base = `http://127.0.0.1:${server.address().port}${prefix}/`;
       await page.goto(base);
@@ -60,6 +63,13 @@ const server = http.createServer(async (req, res) => {
         assert.equal(await page.locator('#browser-source').getAttribute('href'), base + 'source/browser-source.tar.gz');
         assert.equal(await page.locator('#android-versions a').count(), 2);
         assert.equal(await page.locator('#browser-versions a').count(), 3);
+        const windows = page.getByRole('tab', {name: 'Windows', exact: true});
+        await windows.click();
+        assert.equal(await windows.getAttribute('aria-selected'), 'true');
+        assert.equal(await page.locator('#desktop-panel a').first().getAttribute('href'),
+          base + 'desktop/test-windows-x64-Setup-1.exe');
+        assert.equal(await page.locator('#desktop-versions a').count(), 4);
+        assert.equal(await page.locator('#desktop-source').getAttribute('href'), base + 'source/desktop-source.tar.gz');
         assert.ok(await page.locator('link[rel="stylesheet"]').evaluate(link => link.sheet.cssRules.length > 0));
         await page.setViewportSize({width: 390, height: 844});
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -67,6 +77,8 @@ const server = http.createServer(async (req, res) => {
         await page.getByText(mode === 'empty' ? 'Android 版本尚在构建。' : '暂时无法读取版本信息，请稍后刷新。', {exact: true}).waitFor();
         assert.equal(await page.locator('#browser-panel').textContent(),
           mode === 'empty' ? '浏览器扩展尚在构建。' : '暂时无法读取浏览器扩展版本。');
+        assert.equal(await page.locator('#desktop-panel').textContent(),
+          mode === 'empty' ? '桌面端尚在构建。' : '暂时无法读取桌面端版本。');
       }
       assert.deepEqual(errors, []);
       await page.close();

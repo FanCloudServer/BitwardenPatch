@@ -30,7 +30,7 @@ def versions(site):
 
 def fill(site):
     shutil.copy(f"{HERE}/docs/index.html", f"{site}/index.html")
-    for name in ("style.css", "site.js", "browser.js"):
+    for name in ("style.css", "site.js", "browser.js", "desktop.js", "versions.js"):
         shutil.copy2(f"{HERE}/docs/{name}", f"{site}/{name}")
     site_url = os.environ.get("SITE_URL") or f"https://{REPO.split('/')[0]}.github.io/{REPO.split('/')[1]}"
     with open(f"{HERE}/fingerprint.txt") as stream:
@@ -69,6 +69,14 @@ def fill(site):
             os.remove(old)
     for package in glob.glob(f"{HERE}/out/bitwarden-patched-browser-*.zip"):
         shutil.copy2(package, browser_dir)
+    desktop_dir = f"{site}/desktop"
+    os.makedirs(desktop_dir, exist_ok=True)
+    for old in glob.glob(f"{desktop_dir}/*"):
+        if os.path.basename(old) not in wanted:
+            os.remove(old)
+    for package in glob.glob(f"{HERE}/out/bitwarden-patched-desktop-*"):
+        if not package.endswith("-source.tar.gz"):
+            shutil.copy2(package, desktop_dir)
     fdroid(site, REPO)
     versions(site)
 
