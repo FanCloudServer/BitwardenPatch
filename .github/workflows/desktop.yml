@@ -9,7 +9,7 @@ on:
       force: {description: Rebuild current upstream version, default: false, type: boolean}
       tag: {description: Upstream desktop tag (empty for latest), default: '', type: string}
 concurrency: {group: desktop-release, cancel-in-progress: false}
-permissions: {contents: write}
+permissions: {contents: read}
 defaults: {run: {shell: bash}}
 env:
   PYTHONUNBUFFERED: "1"
@@ -23,16 +23,18 @@ env:
   BUILD_TARGET: desktop
   GH_TOKEN: ${{ github.token }}
   GITHUB_TOKEN: ${{ github.token }}
-  SITE_URL: ${{ vars.SITE_URL }}
 jobs:
   plan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs: {matrix: "${{ steps.p.outputs.matrix }}", tags: "${{ steps.p.outputs.tags }}", any: "${{ steps.p.outputs.any }}"}
     steps:
       - uses: actions/checkout@v4
+        with: {persist-credentials: false}
       - id: p
         run: python3 plan.py
   build:
+    permissions: {contents: read, packages: read}
     needs: plan
     if: needs.plan.outputs.any == '1'
     runs-on: ${{ matrix.os }}
@@ -41,13 +43,15 @@ jobs:
     env: {NANO_PLATFORM: "${{ matrix.platform }}", NANO_SOURCE: "${{ matrix.source }}", NODE_OPTIONS: "--max-old-space-size=8192"}
     steps:
       - uses: actions/checkout@v4
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - uses: actions/setup-node@v4
         with: {node-version: 24}
       - run: pip install -q Pillow==13.0.0
       - name: Build Desktop application
-        run: python3 nano.py build desktop '${{ fromJSON(needs.plan.outputs.tags).desktop.tag }}'
+        env: {TAG: "${{ fromJSON(needs.plan.outputs.tags).desktop.tag }}"}
+        run: python3 nano.py build desktop "$TAG"
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.platform }}
@@ -55,6 +59,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   publish:
+    permissions: {contents: write}
     needs: [plan, build]
     runs-on: ubuntu-latest
     steps:
@@ -69,7 +74,7 @@ jobs:
           RELEASE_TAG: ${{ fromJSON(needs.plan.outputs.tags).desktop.tag }}
           PATCH_HASH: ${{ fromJSON(needs.plan.outputs.tags).desktop.ph }}
         run: |
-          (cd out && gh release download "$RELEASE_TAG" --pattern "*" --clobber 2>/dev/null || true)
+          (cd out && gh release download "$RELEASE_TAG" --pattern "*" --skip-existing 2>/dev/null || true)
           (cd out && rm -f SHA256SUMS && sha256sum * > SHA256SUMS)
           python3 release.py desktop "$RELEASE_TAG" "$PATCH_HASH" > notes.md
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
@@ -79,15 +84,3 @@ jobs:
             gh release create "$RELEASE_TAG" out/* --title "Bitwarden Patched Desktop $RELEASE_TAG" --notes-file notes.md --latest=false
           fi
           bash scripts/record_state.sh desktop "$RELEASE_TAG" "$PATCH_HASH"
-      - name: Restore signing identity for the retained F-Droid repository
-        if: vars.SITE_URL != ''
-        env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
-        run: |
-          pip install -q fdroidserver pillow
-          python3 scripts/restore_signing.py
-      - name: Collect every platform and render the site
-        if: vars.SITE_URL != ''
-        run: |
-          python3 scripts/preserve_site.py
-          python3 sitegen.py
-        if: vars.SITE_URL != ''

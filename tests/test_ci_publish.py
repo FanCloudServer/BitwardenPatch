@@ -1,4 +1,4 @@
-import hashlib, importlib.util, json, pathlib, subprocess, sys, tarfile, tempfile, unittest
+import hashlib, importlib.util, json, pathlib, sys, tempfile, unittest
 from unittest.mock import patch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -64,5 +64,3 @@ class CiPublishTests(unittest.TestCase):
             with patch.object(preserve, 'download', side_effect=AssertionError('network used')):
                 preserve.preserve(state, root / 'out')
             self.assertEqual((root / 'out' / INSTALLER).read_bytes(), b'exe')
-
-    @unittest.skipUnless(sys.platform == 'linux', 'GNU tar and filesystem links required')

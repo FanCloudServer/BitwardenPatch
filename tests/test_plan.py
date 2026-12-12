@@ -7,16 +7,23 @@ import plan
 
 
 class PlanTests(unittest.TestCase):
-    def planned(self, environment):
+    def planned(self, environment, release=''):
         with tempfile.TemporaryDirectory() as directory:
             output = pathlib.Path(directory) / 'output'
             environment = {**environment, 'GITHUB_OUTPUT': str(output)}
             with patch.dict(os.environ, environment, clear=True), contextlib.redirect_stdout(io.StringIO()):
                 with patch.object(plan.nano, 'latest', return_value='v-test') as latest:
-                    with patch.object(plan.sp, 'run', return_value=type('Result', (), {'stdout': ''})()):
+                    with patch.object(plan.sp, 'run', return_value=type('Result', (), {'stdout': release})()):
                         plan.main()
             result = dict(line.split('=', 1) for line in output.read_text().splitlines())
             return result, latest.call_args_list
+
+    def test_incomplete_release_is_rebuilt(self):
+        assets = [{'name': name} for name in ('app.apk', 'app-source.tar.gz', 'SHA256SUMS')]
+        release = {'body': 'patches ' + plan.patch_hash(), 'assets': assets}
+        self.assertEqual(self.planned({}, json.dumps(release))[0]['any'], '0')
+        assets.pop()
+        self.assertEqual(self.planned({}, json.dumps(release))[0]['any'], '1')
 
     def test_default_workflow_still_plans_only_android(self):
         result, calls = self.planned({})

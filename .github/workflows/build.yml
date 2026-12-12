@@ -1,26 +1,30 @@
 name: Android build and publish
 on:
+  schedule:
+    - cron: '17 4,10,16,22 * * *'
   workflow_dispatch:
     inputs:
       force: {description: Rebuild current upstream version, type: boolean, default: false}
 concurrency: {group: android-release, cancel-in-progress: false}
-permissions: {contents: write, packages: read}
+permissions: {contents: read, packages: read}
 defaults: {run: {shell: bash}}
 env:
   PYTHONUNBUFFERED: "1"
   FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
   GH_TOKEN: ${{ github.token }}
   GITHUB_TOKEN: ${{ github.token }}
-  SITE_URL: ${{ vars.SITE_URL }}
 jobs:
   plan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs: {matrix: "${{ steps.p.outputs.matrix }}", tags: "${{ steps.p.outputs.tags }}", any: "${{ steps.p.outputs.any }}"}
     steps:
       - uses: actions/checkout@v4
+        with: {persist-credentials: false}
       - id: p
         run: python3 plan.py
   build:
+    permissions: {contents: read, packages: read}
     needs: plan
     if: needs.plan.outputs.any == '1'
     runs-on: ubuntu-latest
@@ -29,6 +33,7 @@ jobs:
     env: {NANO_ABI: "${{ matrix.abi }}", NANO_SOURCE: "1"}
     steps:
       - uses: actions/checkout@v4
+        with: {persist-credentials: false}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q pillow
@@ -39,10 +44,15 @@ jobs:
       - name: Restore and verify signing identity
         env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
         run: python3 scripts/restore_signing.py
-      - run: python3 nano.py build android '${{ fromJSON(needs.plan.outputs.tags).android.tag }}'
+      - name: Build and verify APK
+        env: {TAG: "${{ fromJSON(needs.plan.outputs.tags).android.tag }}"}
+        run: |
+          python3 nano.py build android "$TAG"
+          python3 scripts/verify_android.py "$TAG"
       - uses: actions/upload-artifact@v4
         with: {name: android-arm64, path: out/, if-no-files-found: error, retention-days: 7}
   publish:
+    permissions: {contents: write}
     needs: [plan, build]
     runs-on: ubuntu-latest
     steps:
@@ -55,7 +65,7 @@ jobs:
           PATCH_HASH: ${{ fromJSON(needs.plan.outputs.tags).android.ph }}
         run: |
           python3 release.py android "$RELEASE_TAG" "$PATCH_HASH" > notes.md
-          (cd out && sha256sum * > SHA256SUMS)
+          (cd out && rm -f SHA256SUMS && sha256sum * > SHA256SUMS)
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" out/* --clobber
             gh release edit "$RELEASE_TAG" --notes-file notes.md
@@ -63,14 +73,3 @@ jobs:
             gh release create "$RELEASE_TAG" out/* --title "Bitwarden Patched Android $RELEASE_TAG" --notes-file notes.md
           fi
           bash scripts/record_state.sh android "$RELEASE_TAG" "$PATCH_HASH"
-      - name: Generate signed F-Droid repository
-        if: vars.SITE_URL != ''
-        env: {KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}", KS_PASS: "${{ secrets.KS_PASS }}"}
-        run: |
-          pip install -q fdroidserver pillow
-          python3 scripts/restore_signing.py
-      - if: vars.SITE_URL != ''
-        run: |
-          python3 scripts/preserve_site.py
-          python3 sitegen.py
-        if: vars.SITE_URL != ''

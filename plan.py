@@ -51,7 +51,10 @@ def main():
             body, assets = info, []
         has_patch = f"patches {ph}" in body
         force = os.environ.get("FORCE_BUILD") == "true"
-        if target != "desktop" and has_patch and not force:
+        required = {"android": (".apk", "-source.tar.gz", "SHA256SUMS"),
+                    "browser": ("-dist-chrome.zip", "-dist-firefox.zip", "-source.tar.gz", "SHA256SUMS")}
+        complete = all(any(name.endswith(suffix) for name in assets) for suffix in required.get(target, ()))
+        if target != "desktop" and has_patch and complete and not force:
             print(f"{target} {tag}: already built")
             continue
         filtered = []
