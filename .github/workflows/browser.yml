@@ -1,7 +1,7 @@
 name: Browser build and publish
 on:
   schedule:
-    - cron: '27 4,10,16,22 * * *'
+    - cron: '17 19 * * *'
   workflow_dispatch:
     inputs:
       force: {description: Rebuild current upstream version, type: boolean, default: false}

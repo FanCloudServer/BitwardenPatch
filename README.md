@@ -7,7 +7,7 @@ FanCloudServer 个人维护的 Android arm64-v8a、桌面端（Windows/macOS/Lin
 
 [GitHub Releases](https://github.com/FanCloudServer/BitwardenPatch/releases) 提供安装包、对应修改源码和 SHA256SUMS。
 
-GitHub Actions 每六小时检查稳定版。Android（arm64-v8a）计划在北京时间 00、06、12、18 时的 17 分运行，Chromium 和 Firefox 扩展晚 10 分钟检查。实际启动时间取决于 GitHub 排队情况。相同版本、相同补丁且产物完整时跳过。桌面端保留手动选择 Windows、macOS 和 Linux 的构建方式。
+GitHub Actions 每天北京时间 03:17 检查 Android（arm64-v8a）、Chromium 和 Firefox 扩展的稳定版。实际启动时间取决于 GitHub 排队情况。相同版本、相同补丁且产物完整时跳过。桌面端保留手动选择 Windows、macOS 和 Linux 的构建方式。
 
 Actions 中选择对应的 build and publish 工作流即可手动检查。仅需覆盖同版本时启用 force。Android 使用 KEYSTORE_B64 和 KS_PASS 两项 Actions Secrets，并校验证书与 fingerprint.txt 一致。请勿将签名材料提交到 Git。
 
