@@ -1,3 +1,10 @@
+# Public-repository template based on FanCloudServer/BitwardenPatch main
+# commit 1f367dff84adb1bc5435de35b1af545f772c0a87.
+#
+# The schedule event has no workflow_dispatch inputs. Empty input strings must
+# fall back to the default desktop platform selection, otherwise plan.py skips
+# every desktop matrix entry on scheduled runs. Manual dispatch keeps all
+# inputs, including the opt-in Linux build.
 name: Desktop build and publish
 on:
   workflow_dispatch:
@@ -15,10 +22,10 @@ env:
   PYTHONUNBUFFERED: "1"
   FORCE_BUILD: ${{ github.event.inputs.force || 'false' }}
   OVERRIDE_TAG: ${{ github.event.inputs.tag || '' }}
-  BUILD_MACOS_X64: ${{ github.event.inputs.mac_x64 }}
-  BUILD_MACOS_ARM64: ${{ github.event.inputs.mac_arm64 }}
-  BUILD_WINDOWS_X64: ${{ github.event.inputs.win_x64 }}
-  BUILD_LINUX_X64: ${{ github.event.inputs.linux_x64 }}
+  BUILD_MACOS_X64: ${{ github.event.inputs.mac_x64 || 'true' }}
+  BUILD_MACOS_ARM64: ${{ github.event.inputs.mac_arm64 || 'true' }}
+  BUILD_WINDOWS_X64: ${{ github.event.inputs.win_x64 || 'true' }}
+  BUILD_LINUX_X64: ${{ github.event.inputs.linux_x64 || 'false' }}
   MACOSX_DEPLOYMENT_TARGET: "13.0"
   BUILD_TARGET: desktop
   GH_TOKEN: ${{ github.token }}
