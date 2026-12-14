@@ -1,7 +1,7 @@
 name: Android build and publish
 on:
   schedule:
-    - cron: '17 19 * * *'
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       force: {description: Rebuild current upstream version, type: boolean, default: false}

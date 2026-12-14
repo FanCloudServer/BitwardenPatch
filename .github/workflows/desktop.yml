@@ -7,6 +7,8 @@
 # inputs, including the opt-in Linux build.
 name: Desktop build and publish
 on:
+  schedule:
+    - cron: '0 18 * * *'
   workflow_dispatch:
     inputs:
       mac_x64: {description: 'macOS Intel (x64)', default: true, type: boolean}
