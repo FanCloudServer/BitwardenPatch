@@ -37,6 +37,28 @@
   ],
   "browser": [
     {
+      "tag": "browser-v2026.11.2",
+      "built": "2026-12-17T22:06:00Z",
+      "patches": "f797c20",
+      "assets": [
+        {
+          "name": "bitwarden-patched-browser-v2026.11.2-oss-dist-chrome.zip",
+          "size": 34216874,
+          "sha256": "6967fab6de583f06402477c4315694c31b9e167840278fa82aed935e169abe8c"
+        },
+        {
+          "name": "bitwarden-patched-browser-v2026.11.2-oss-dist-firefox.zip",
+          "size": 26918734,
+          "sha256": "a3595f5ebe29d3f880f8e411f7a807f2f5fd0354bf8c8967638e19a25c6d0ea0"
+        },
+        {
+          "name": "bitwarden-patched-browser-v2026.11.2-source.tar.gz",
+          "size": 56755611,
+          "sha256": "b8e4be90bbf54086296d06d1fafa30d0120fa34392d5021a3a42b4af3c04aea9"
+        }
+      ]
+    },
+    {
       "tag": "browser-v2026.11.1",
       "built": "2026-12-12T17:02:10Z",
       "patches": "f797c20",
