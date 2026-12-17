@@ -83,6 +83,48 @@
   ],
   "desktop": [
     {
+      "tag": "desktop-v2026.11.2",
+      "built": "2026-12-17T22:03:49Z",
+      "patches": "f797c20",
+      "assets": [
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-macos-arm64-2026.11.2-arm64-mac.zip",
+          "size": 156851613,
+          "sha256": "941687b870f25e94803261b39b2c4c6905d6029833cf7e93a59c238ed3a52ed3"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-macos-arm64-2026.11.2-arm64.dmg",
+          "size": 162872464,
+          "sha256": "958bdee7148920f95e15f801aff02932dc375553ce92d43cc6cba753a636b4a8"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-macos-x64-2026.11.2-mac.zip",
+          "size": 160050353,
+          "sha256": "952ec7513b1605a3ec6f59ab70171b9b71ba45df9c646ba49ee79e56e413974e"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-macos-x64-2026.11.2.dmg",
+          "size": 166022636,
+          "sha256": "ea36a2faa3495a10eaf7feb017e2b3fd2061aeb9b68ccf530d927e62c82e03e8"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-source.tar.gz",
+          "size": 56703371,
+          "sha256": "812a9eb890a304d3292eb2eac41969dcd6d8030a76b87f896275dd06a69f24ea"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-windows-x64-Portable-2026.11.2.exe",
+          "size": 128996798,
+          "sha256": "2b348f8a914dce3773517eb21a46f29ab099d2e06e3a7b28504b3a52e0387982"
+        },
+        {
+          "name": "bitwarden-patched-desktop-v2026.11.2-windows-x64-Setup-2026.11.2.exe",
+          "size": 148857965,
+          "sha256": "0c560bed708c1d5968dfc3217f249a134b61382b0241539a8cde925590323598"
+        }
+      ]
+    },
+    {
       "tag": "desktop-v2026.11.1",
       "built": "2026-12-14T01:31:47Z",
       "patches": "f797c20",
